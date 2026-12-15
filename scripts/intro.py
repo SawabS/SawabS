@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Render the static cards: hero, featured project, projects, path, links, stack.
+"""Render the static cards: hero, featured project, projects, more, path, links, stack.
 
 Edit the data below and run `python3 scripts/intro.py`. No token needed.
+Icons: Lucide (ISC) for pictograms, Simple Icons (CC0) for brands.
 """
 from kit import (HALF, SMOOTH, SNAPPY, THIRD, WIDE, Card, both, measure, spring, wrap)
 
@@ -9,7 +10,8 @@ EYEBROW = "Sawab Sarkavri · AI engineer · Erbil"
 HEAD = ("I teach machines", "to read Kurdish.")
 ABOUT = ("AI research engineer at Newroz Telecom and MSc AI student. I build agentic "
          "systems and enterprise AI, and I help language models work for Kurdish.")
-FACTS = [("MSc AI, GPA 4.00", "green"), ("1,000-item Kurdish LLM benchmark", "outline")]
+FACTS = [("MSc AI, GPA 4.00", "green", "graduation-cap"),
+         ("1,000-item Kurdish LLM benchmark", "outline", "chart-column")]
 
 # The live tokenizer from the portfolio: BPE trained on a small Bahdini corpus,
 # shown after 0, 4, 7 and 15 merges (see tokenizer.js in SawabS/portfolio).
@@ -23,48 +25,66 @@ FEATURED = dict(
     desc=("An interactive knowledge base of AI engineering in nine chapters, from "
           "Python and LLMs to agents, evals and deployment."),
     chips=["TypeScript", "React 19", "GitHub Pages"],
-    ways=[("Graph", "Cypher-style queries"), ("Table", "Sort and filter"), ("Read", "One chapter a page")])
+    ways=[("share-2", "Graph", "Cypher-style queries"), ("table-2", "Table", "Sort and filter"),
+          ("book-open", "Read", "One chapter a page")])
 
+# live=True: the card links to a running site; otherwise to the source
 PROJECTS = [
-    dict(slug="blueprint", tag="Course", dot="azure", title="AI Engineering Blueprint",
+    dict(slug="blueprint", tag="Course", accent="azure", icon="layers", live=True, title="AI Engineering Blueprint",
          desc="Grows one API call into a production AI system: 19 lessons and 35 interactives, including a Sorani tokenizer.",
          chips=["HTML", "KaTeX", "Playwright"]),
-    dict(slug="kdx", tag="Language AI", dot="green", title="Kurdish Data Explorer",
+    dict(slug="kdx", tag="Language AI", accent="green", icon="scan-text", live=False, title="Kurdish Data Explorer",
          desc="A research workspace for Sorani text: topic models over 100,000 documents, embedding comparison and grounded Q&A.",
          chips=["FastAPI", "React", "BERTopic"]),
-    dict(slug="mcp-index", tag="Systems", dot="orange", title="MCP Index",
+    dict(slug="mcp-index", tag="Systems", accent="orange", icon="plug", live=False, title="MCP Index",
          desc="A source-first knowledge base for the Model Context Protocol, with 19,638 registry servers and a chat that cites commits.",
          chips=["Next.js", "RAG", "Obsidian"]),
-    dict(slug="noor", tag="Interfaces", dot="amber", title="Noor UI",
+    dict(slug="noor", tag="Interfaces", accent="amber", icon="sun", live=False, title="Noor UI",
          desc="A monochrome React design system for AI products in English, Kurdish and Arabic, right to left included.",
          chips=["React", "TypeScript", "WCAG 2.2 AA"]),
-    dict(slug="halo", tag="Interfaces", dot="amber", title="Halo",
+    dict(slug="halo", tag="Interfaces", accent="amber", icon="sparkles", live=False, title="Halo",
          desc="A design skill for AI agents that builds calm, bilingual interfaces with quiet motion and vector PDF.",
          chips=["Agent skill", "MIT licence"]),
-    dict(slug="tablet", tag="Systems", dot="orange", title="Gotop tablet driver",
+    dict(slug="tablet", tag="Systems", accent="orange", icon="pen-tool", live=False, title="Gotop tablet driver",
          desc="Full-area, pressure-sensitive Linux support for VINSA, 10moons and other Gotop 08f2:6811 tablets.",
          chips=["C", "libusb", "uinput"]),
-    dict(slug="aro", tag="Research tools", dot="green", title="ARO Publication Guide",
+    dict(slug="aro", tag="Research tools", accent="green", icon="book-open-check", live=True, title="ARO Publication Guide",
          desc="A source-linked companion for publishing in Koya University's journal, from manuscript to DOI.",
          chips=["Knowledge graph", "Static site"]),
-    dict(slug="hitex", tag="Data UI", dot="azure", title="HITEX 26 Explorer",
+    dict(slug="hitex", tag="Data UI", accent="azure", icon="calendar-clock", live=True, title="HITEX 26 Explorer",
          desc="An independent planner for a conference in Erbil: a to-scale schedule, a live Now marker and speaker search.",
          chips=["Next.js 16", "Tailwind CSS 4", "Recharts"]),
 ]
 
-PATH = [
-    dict(title="Electrical engineering", sub="BSc, Salahaddin University", when="2021 to 2025"),
-    dict(title="LTE support engineer", sub="Newroz Telecom, network operations", when="2025 to 2026"),
-    dict(title="MSc in AI", sub="American University of Kurdistan, GPA 4.00", when="2025 to 2027"),
-    dict(title="AI research engineer", sub="Newroz Telecom, founding member of the AI team", when="2026 to now"),
-    dict(title="Tokenizing Kurdish", sub="MSc research: making language models cheaper and better at Kurdish",
-         when="Now", current=True),
+MORE = [
+    dict(slug="vejin", icon="feather", accent="amber", live=True, title="Vejin",
+         desc="A reading room for Feqiyê Teyran's Bêyta Dilî in four scripts."),
+    dict(slug="kinship", icon="users", accent="green", live=True, title="Kinship Studio",
+         desc="A local-first family tree whiteboard that keeps records in your browser."),
+    dict(slug="krg-graph", icon="database", accent="azure", live=False, title="KRG open data graph",
+         desc="Kurdistan Region open data modelled and queried as a Neo4j graph."),
+    dict(slug="fuzzy", icon="heart-pulse", accent="orange", live=False, title="Fuzzy CPB controller",
+         desc="A nine-rule Mamdani controller for a heart-lung bypass pump."),
+    dict(slug="cost", icon="calculator", accent="green", live=True, title="Model cost calculator",
+         desc="Works out what an LLM workload costs before you run it."),
+    dict(slug="conan", icon="search", accent="orange", live=True, title="Conan Casebook",
+         desc="255 Detective Conan episodes in nine arcs, each with its rating."),
 ]
 
+PATH = [
+    dict(icon="zap", title="Electrical engineering", sub="BSc, Salahaddin University", when="2021 to 2025"),
+    dict(icon="radio-tower", title="LTE support engineer", sub="Newroz Telecom, network operations", when="2025 to 2026"),
+    dict(icon="graduation-cap", title="MSc in AI", sub="American University of Kurdistan, GPA 4.00", when="2025 to 2027"),
+    dict(icon="cpu", title="AI research engineer", sub="Newroz Telecom, founding member of the AI team", when="2026 to now"),
+    dict(icon="languages", title="Tokenizing Kurdish", sub="MSc research: making language models cheaper and better at Kurdish",
+         when="Now", current=True),
+]
+CERTS = [("coursera", "IBM: Develop Generative AI Applications"), ("credly", "edX: Linux Commands and Shell Scripting")]
+
 LINKS = [
-    dict(slug="portfolio", label="Visit my portfolio", primary=True),
-    dict(slug="linkedin", label="Connect on LinkedIn"),
-    dict(slug="email", label="Email me"),
+    dict(slug="portfolio", title="Portfolio", sub="sawabs.github.io/portfolio"),
+    dict(slug="linkedin", title="LinkedIn", sub="in/sawabsarkavri22"),
+    dict(slug="email", title="Email", sub="sawabsarkavri@proton.me"),
 ]
 
 STACK = [
@@ -77,6 +97,7 @@ STACK = [
     ("Data and ops", [("Neo4j", "neo4j"), ("Linux", "linux"), ("GitHub Actions", "githubactions"),
                       ("Playwright", None), ("Vercel", "vercel"), ("Fly.io", "flydotio")]),
 ]
+INK_ICONS = {"nextdotjs", "vercel", "linux", "modelcontextprotocol", "githubactions", "flydotio", "fastapi"}
 
 
 # ---------------------------------------------------------------- BPE
@@ -122,6 +143,18 @@ def bpe_stages():
     return stages
 
 
+def fit_row(words, width):
+    """Largest tile size whose row fits inside width: (font size, tile widths, gap, word gap)."""
+    for size in (17, 16, 15, 14, 13):
+        pad = 9 if size >= 16 else 7
+        ws = [max(size * 1.75, measure(t, size, 600, "arabic") + pad * 2) for w in words for t in w]
+        gap, wgap = (5, 12) if size >= 16 else (4, 9)
+        total = sum(ws) + gap * (len(ws) - 1) + (wgap - gap) * (len(words) - 1)
+        if total <= width:
+            return size, ws, gap, wgap, total
+    raise SystemExit("tokenizer row does not fit")
+
+
 # ---------------------------------------------------------------- hero
 LOOP = 12.0
 T = [0.0, 2.8, 5.6, 8.4]
@@ -149,29 +182,30 @@ def hero(theme):
     c.add("</g>")
     c.rule(x, 314, 372, cls="rule")
     fx = x
-    for label, kind in FACTS:
-        fx += c.chip(fx, 338, label, kind=kind) + 8
+    for label, kind, icon in FACTS:
+        fx += c.chip(fx, 338, label, kind=kind, glyph=icon) + 8
 
     # tokenizer panel
     px, py, pw, ph = 452, 32, 356, 340
     c.add(f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="20" fill="{p["card2"]}" stroke="{p["rim"]}"/>')
     ix, iw = px + 22, pw - 44
-    c.eyebrow(ix, py + 36, "Live tokenizer", fill="greenT")
+    c.glyph("languages", ix, py + 24, 15, "greenT")
+    c.eyebrow(ix + 22, py + 36, "Live tokenizer", fill="greenT")
     c.text(px + pw - 22, py + 36, "Bahdini", size=12, fill="ink3", anchor="end")
     wy, wh = py + 54, 156
     c.add(f'<rect x="{ix}" y="{wy}" width="{iw}" height="{wh}" rx="14" fill="{p["well"] if theme == "light" else "#14151B"}"/>')
 
     snappy, tn = spring(**SNAPPY)
     smooth, ts = spring(**SMOOTH)
+    inner = iw - 24                                   # keep 12px of well on each side
     for k, stage in enumerate(stages):
-        rows = [stage[:3], stage[3:]]           # two lines, as on the portfolio
+        rows = [stage[:3], stage[3:]]                 # two lines, as on the portfolio
         for r, words in enumerate(rows):
+            size, ws, gap, wgap, total = fit_row(words, inner)
             toks = [(t, wi) for wi, w in enumerate(words) for t in w]
-            ws = [measure(t, 17, 600, "arabic") + 22 for t, _ in toks]
-            gap, wgap = 6, 14
-            total = sum(ws) + gap * (len(ws) - 1) + (wgap - gap) * (len(words) - 1)
-            xr = ix + iw / 2 + total / 2                 # right edge: Kurdish reads right to left
-            ty = wy + 34 + r * 58
+            xr = ix + iw / 2 + total / 2              # right edge: Kurdish reads right to left
+            assert xr - total >= ix + 12 - .01 and xr <= ix + iw - 12 + .01
+            ty = wy + 30 + r * 58
             prev = None
             for i, ((tok, wi), tw) in enumerate(zip(toks, ws)):
                 if prev is not None and wi != prev:
@@ -184,7 +218,7 @@ def hero(theme):
                 op = "" if k == len(stages) - 1 else ' opacity="0"'
                 c.add(f'<g class="sp s{k}" style="animation-delay:{(r * 6 + i) * .025:.3f}s"{op}>'
                       f'<rect x="{tx:.1f}" y="{ty}" width="{tw:.1f}" height="42" rx="11" fill="{fill}" stroke="{stroke}"/>')
-                c.text(tx + tw / 2, ty + 28, tok, size=17, weight=600, family="arabic",
+                c.text(tx + tw / 2, ty + 28, tok, size=size, weight=600, family="arabic",
                        fill=p["orangeT"] if hit else p["ink"], anchor="middle")
                 c.add("</g>")
                 xr = tx - gap
@@ -215,27 +249,22 @@ def hero(theme):
         ease = smooth if k == 0 else snappy
         settle = ts if k == 0 else tn
         enter = "opacity:0;transform:translateY(10px)" if k == 0 else "opacity:0;transform:scale(.72)"
-        frames = []
-        if start > 0:
-            frames.append(f"0%,{pct(start)}{{{enter};animation-timing-function:{ease}}}")
-        else:
-            frames.append(f"0%{{{enter};animation-timing-function:{ease}}}")
-        frames.append(f"{pct(start + settle)},{pct(end - .3)}{{opacity:1;transform:none;animation-timing-function:ease-in}}")
-        frames.append(f"{pct(end)},100%{{opacity:0;transform:scale(.94)}}")
+        frames = [f"0%,{pct(start)}{{{enter};animation-timing-function:{ease}}}" if start > 0
+                  else f"0%{{{enter};animation-timing-function:{ease}}}",
+                  f"{pct(start + settle)},{pct(end - .3)}{{opacity:1;transform:none;animation-timing-function:ease-in}}",
+                  f"{pct(end)},100%{{opacity:0;transform:scale(.94)}}"]
         css.append(f".s{k}{{animation:s{k} {LOOP:.0f}s infinite backwards}}@keyframes s{k}{{{''.join(frames)}}}")
         if k == 0:
             cf = f"0%,{pct(end - .2)}{{opacity:1}}{pct(end)},{pct(LOOP - .2)}{{opacity:0}}100%{{opacity:1}}"
         else:
             cf = f"0%,{pct(start)}{{opacity:0}}{pct(start + .2)},{pct(end - .2)}{{opacity:1}}{pct(end)},100%{{opacity:0}}"
         css.append(f".c{k}{{animation:c{k} {LOOP:.0f}s infinite}}@keyframes c{k}{{{cf}}}")
-    # knob and fill glide between merge counts on a snappy spring
     kn, fl = [], []
     for k in range(len(STEPS)):
         frac = STEPS[k] / STEPS[-1]
-        dx = -(1 - frac) * iw
         at = pct(T[k] + (tn if k else 0))
         nxt = pct(T[k + 1]) if k + 1 < len(T) else pct(LOOP - .5)
-        kn.append(f"{at},{nxt}{{transform:translateX({dx:.1f}px);animation-timing-function:{snappy}}}")
+        kn.append(f"{at},{nxt}{{transform:translateX({-(1 - frac) * iw:.1f}px);animation-timing-function:{snappy}}}")
         fl.append(f"{at},{nxt}{{transform:scaleX({max(frac, .001):.3f});animation-timing-function:{snappy}}}")
     css.append(f".knob{{animation:kn {LOOP:.0f}s infinite}}@keyframes kn{{{''.join(kn)}"
                f"100%{{transform:translateX({-iw:.1f}px)}}}}"
@@ -245,42 +274,55 @@ def hero(theme):
     return c
 
 
-# ---------------------------------------------------------------- featured
-def step_tile(c, x, y, w, n, title, sub, current=False, right=None):
-    """The engine wizard's numbered step tile."""
+# ---------------------------------------------------------------- shared bits
+def step_tile(c, x, y, w, icon, title, sub, accent="azure", current=False, right=None):
+    """The engine wizard's step tile, led by a pictogram instead of a number."""
     p = c.p
     rim = p["azure"] if current else p["rim"]
     c.add(f'<rect x="{x}" y="{y}" width="{w}" height="58" rx="16" fill="{p["card"]}" stroke="{rim}"/>')
     if current:
-        c.add(f'<g class="sp breathe"><circle cx="{x + 29}" cy="{y + 29}" r="15" fill="{p["azure"]}" opacity=".25"/></g>')
-        c.add(f'<circle cx="{x + 29}" cy="{y + 29}" r="14" fill="{p["azure"]}"/>')
-        c.text(x + 29, y + 33.5, str(n), size=12.5, weight=500, family="mono", fill="#FFFFFF", anchor="middle")
+        c.add(f'<g class="sp breathe"><rect x="{x + 12}" y="{y + 12}" width="34" height="34" rx="10" fill="{p["azure"]}" opacity=".35"/></g>')
+        c.add(f'<rect x="{x + 12}" y="{y + 12}" width="34" height="34" rx="10" fill="{p["azure"]}"/>')
+        c.glyph(icon, x + 20, y + 20, 18, "#FFFFFF")
     else:
-        c.add(f'<circle cx="{x + 29}" cy="{y + 29}" r="14" fill="none" stroke="{p["rim"]}"/>')
-        c.text(x + 29, y + 33.5, str(n), size=12.5, weight=500, family="mono", fill="ink3", anchor="middle")
-    c.text(x + 54, y + 25, title, size=14.5, weight=600)
-    c.text(x + 54, y + 44, sub, size=12.5, fill="ink3")
+        c.tile(x + 12, y + 12, 34, accent, icon)
+    c.text(x + 58, y + 25, title, size=14.5, weight=600)
+    c.text(x + 58, y + 44, sub, size=12.5, fill="ink3")
     if right:
         right(x + w - 18, y + (33.5 if current else 25))
 
 
+def source_mark(c, x, y, live):
+    """Top-right hint of where the card leads: a live site or the source."""
+    label = "Live site" if live else "Source"
+    w = measure(label, 12, 500) + 20
+    if live:
+        c.glyph("globe", x - w - 2, y - 11, 14, "greenT")
+        c.text(x, y, label, size=12, weight=500, fill="greenT", anchor="end")
+    else:
+        c.icon("github", x - w - 2, y - 11, 14, "ink3")
+        c.text(x, y, label, size=12, weight=500, fill="ink3", anchor="end")
+
+
+# ---------------------------------------------------------------- featured
 def featured(theme):
     f = FEATURED
     c = Card(WIDE, 232, theme, f"Building now: {''.join(f['title'])} {f['desc']}")
     c.frame(radius=32, featured=True)
     x = 36
-    c.add(f'<circle cx="{x + 4}" cy="52" r="4" fill="{c.p["green"]}"/>')
-    c.add(f'<g class="sp ping"><circle cx="{x + 4}" cy="52" r="4" fill="none" stroke="{c.p["green"]}" stroke-width="1.5"/></g>')
-    c.eyebrow(x + 22, 56, "Building now · live on GitHub Pages", fill="greenT")
+    c.tile(x, 30, 40, "green", "waypoints")
+    c.add(f'<circle cx="{x + 58}" cy="50" r="4" fill="{c.p["green"]}"/>')
+    c.add(f'<g class="sp ping"><circle cx="{x + 58}" cy="50" r="4" fill="none" stroke="{c.p["green"]}" stroke-width="1.5"/></g>')
+    c.eyebrow(x + 72, 54, "Building now · live", fill="greenT")
     assert measure("".join(f["title"]), 30, 600, track=-0.04) < 480
-    c.two_tone(x, 104, *f["title"], size=30)
+    c.two_tone(x, 110, *f["title"], size=30)
     for k, line in enumerate(wrap(f["desc"], 440, 15)):
-        c.text(x, 136 + k * 23, line, size=15, fill="ink2")
+        c.text(x, 140 + k * 23, line, size=15, fill="ink2")
     cx = x
     for ch in f["chips"]:
-        cx += c.chip(cx, 184, ch) + 8
-    for i, (title, sub) in enumerate(f["ways"]):
-        step_tile(c, 536, 26 + i * 64, 270, i + 1, title, sub)
+        cx += c.chip(cx, 186, ch) + 8
+    for i, (icon, title, sub) in enumerate(f["ways"]):
+        step_tile(c, 536, 26 + i * 64, 270, icon, title, sub, accent=["azure", "orange", "green"][i])
     ping, _ = spring(duration=1.2)
     c.css.append(f".ping{{animation:pg 2.4s infinite;animation-timing-function:{ping}}}"
                  "@keyframes pg{0%{transform:scale(1);opacity:.8}70%,100%{transform:scale(2.2);opacity:0}}")
@@ -290,31 +332,49 @@ def featured(theme):
 # ---------------------------------------------------------------- projects
 def project(proj):
     def build(theme):
-        c = Card(HALF, 214, theme, f"{proj['title']}: {proj['desc']} Built with {', '.join(proj['chips'])}.")
+        c = Card(HALF, 232, theme, f"{proj['title']}: {proj['desc']} Built with {', '.join(proj['chips'])}.")
         c.frame()
-        c.add(f'<circle cx="28" cy="38" r="4" fill="{c.p[proj["dot"]]}"/>')
-        c.eyebrow(40, 42, proj["tag"])
-        c.text(24, 78, proj["title"], size=21, weight=600)
+        c.tile(24, 24, 42, proj["accent"], proj["icon"])
+        c.eyebrow(80, 50, proj["tag"])
+        source_mark(c, HALF - 24, 50, proj["live"])
+        c.text(24, 100, proj["title"], size=21, weight=600)
         lines = wrap(proj["desc"], HALF - 48, 14.5)
         assert len(lines) <= 3, (proj["title"], lines)
         for i, line in enumerate(lines):
-            c.text(24, 108 + i * 21.5, line, size=14.5, fill="ink2")
+            c.text(24, 128 + i * 21.5, line, size=14.5, fill="ink2")
         x = 24
         for ch in proj["chips"]:
-            x += c.chip(x, 168, ch) + 8
+            x += c.chip(x, 186, ch) + 8
+        return c
+    return build
+
+
+def more(item):
+    def build(theme):
+        c = Card(THIRD, 160, theme, f"{item['title']}: {item['desc']}")
+        c.frame(radius=20)
+        c.tile(20, 20, 36, item["accent"], item["icon"])
+        source_mark(c, THIRD - 20, 42, item["live"])
+        c.text(20, 84, item["title"], size=16, weight=600)
+        lines = wrap(item["desc"], THIRD - 40, 13)
+        assert len(lines) <= 3, (item["title"], lines)
+        for i, line in enumerate(lines):
+            c.text(20, 108 + i * 19, line, size=13, fill="ink2")
         return c
     return build
 
 
 # ---------------------------------------------------------------- path
 def path(theme):
-    c = Card(WIDE, 352, theme, "The path so far: " + "; ".join(
-        f"{s['title']}, {s['sub']}, {s['when']}" for s in PATH))
+    c = Card(WIDE, 404, theme, "The path so far: " + "; ".join(
+        f"{s['title']}, {s['sub']}, {s['when']}" for s in PATH) + ". Also verified: " +
+        "; ".join(t for _, t in CERTS))
     c.frame()
     c.eyebrow(36, 50, "The path so far")
     c.two_tone(36, 92, "Cell towers. ", "Then language models.", size=30)
     gw = (WIDE - 72 - 12) / 2
     p = c.p
+    accents = ["amber", "orange", "green", "azure"]
 
     def done(rx, ry):
         c.add(f'<path d="M{rx - 12} {ry - 4} l4 4 l8 -9" fill="none" stroke="{p["green"]}" stroke-width="2" '
@@ -322,46 +382,46 @@ def path(theme):
 
     for i, s in enumerate(PATH):
         if s.get("current"):
-            x, y, w = 36, 126 + 2 * 70, WIDE - 72
-
             def now(rx, ry):
                 c.chip(rx - 50, ry - 19, "Now", kind="azure", size=12)
-            step_tile(c, x, y, w, i + 1, s["title"], s["sub"], current=True, right=now)
+            step_tile(c, 36, 126 + 2 * 70, WIDE - 72, s["icon"], s["title"], s["sub"], current=True, right=now)
         else:
             x = 36 + (i % 2) * (gw + 12)
             y = 126 + (i // 2) * 70
-            step_tile(c, x, y, gw, i + 1, s["title"], s["sub"], right=done)
+            step_tile(c, x, y, gw, s["icon"], s["title"], s["sub"], accent=accents[i], right=done)
             c.text(x + gw - 40, y + 25, s["when"], size=11.5, family="mono", fill="ink3", anchor="end")
+    # certificates
+    c.add(f'<line x1="36" y1="352" x2="{WIDE - 36}" y2="352" stroke="{p["rim"]}"/>')
+    c.glyph("badge-check", 36, 364, 15, "ink3")
+    c.eyebrow(58, 376, "Also verified")
+    x = 200
+    for brand, label in CERTS:
+        x += c.chip(x, 358, label, icon=brand, brand_color=True) + 8
     br, _ = spring(duration=1.4)
     c.css.append(f".breathe{{animation:bt 2.8s infinite;animation-timing-function:{br}}}"
-                 "@keyframes bt{0%{transform:scale(1);opacity:.5}60%,100%{transform:scale(1.9);opacity:0}}")
+                 "@keyframes bt{0%{transform:scale(1);opacity:.6}60%,100%{transform:scale(1.5);opacity:0}}")
     return c
 
 
 # ---------------------------------------------------------------- links
 def link(item):
     def build(theme):
-        c = Card(THIRD, 60, theme, item["label"])
+        c = Card(THIRD, 84, theme, f"{item['title']}: {item['sub']}")
+        c.frame(radius=20)
         p = c.p
-        if item.get("primary"):
-            bg, fg, st = p["ink"], p["card"], ""
-        else:
-            bg, fg, st = p["card"], p["ink"], f' stroke="{p["rim"]}"'
-        c.add(f'<rect x=".5" y=".5" width="{THIRD - 1}" height="59" rx="29.5" fill="{bg}"{st}/>')
-        label = item["label"]
-        total = measure(label, 15.5, 600) + 28
-        x = (THIRD - total) / 2
+        x, y = 18, 20
         if item["slug"] == "linkedin":
-            c.add(f'<rect x="{x:.1f}" y="20" width="19" height="19" rx="4" fill="#0A66C2"/>')
-            c.text(x + 9.5, 34, "in", size=12, weight=700, fill="#FFFFFF", anchor="middle", track=0)
+            c.add(f'<rect x="{x}" y="{y}" width="44" height="44" rx="13" fill="#0A66C2"/>')
+            c.text(x + 22, y + 30, "in", size=19, weight=700, fill="#FFFFFF", anchor="middle", track=0)
         elif item["slug"] == "email":
-            c.icon("protonmail", x, 20, 19, "#6D4AFF")
+            c.add(f'<rect x="{x}" y="{y}" width="44" height="44" rx="13" fill="#6D4AFF"/>')
+            c.icon("protonmail", x + 11, y + 11, 22, "#FFFFFF")
         else:
-            c.add(f'<rect x="{x + 1:.1f}" y="21" width="17" height="17" rx="5" fill="none" stroke="{fg}" stroke-width="1.6"/>'
-                  f'<rect x="{x + 5:.1f}" y="25" width="9" height="2" rx="1" fill="#1D74FF"/>'
-                  f'<rect x="{x + 5:.1f}" y="29" width="6" height="2" rx="1" fill="#F75D21"/>'
-                  f'<rect x="{x + 5:.1f}" y="33" width="8" height="2" rx="1" fill="#11E7AA"/>')
-        c.text(x + 28, 35.5, label, size=15.5, weight=600, fill=fg, track=-0.01)
+            c.add(f'<rect x="{x}" y="{y}" width="44" height="44" rx="13" fill="{p["ink"]}"/>')
+            c.glyph("globe", x + 11, y + 11, 22, p["card"])
+        c.text(76, 40, item["title"], size=16, weight=600)
+        c.text(76, 60, item["sub"], size=12.5, fill="ink3")
+        c.glyph("arrow-up-right", THIRD - 36, 33, 18, "ink3")
         return c
     return build
 
@@ -373,7 +433,7 @@ def stack(theme):
     for group, items in STACK:
         x, row = x_left, []
         for label, slug in items:
-            w = measure(label, 13, 500) + 24 + (20 if slug else 0)
+            w = measure(label, 13, 500) + 24 + 20
             if x + w > x_max:
                 layout.append((group, row, y))
                 group, row, x, y = "", [], x_left, y + chip_h + gap
@@ -383,11 +443,16 @@ def stack(theme):
         y += chip_h + 14
     c = Card(WIDE, int(y + 18), theme, "Tools I use: " + ", ".join(lbl for _, it in STACK for lbl, _ in it))
     c.frame()
+    glyphs = {"Languages": "code-xml", "AI and NLP": "cpu", "Web": "globe", "Data and ops": "database"}
     for group, row, ry in layout:
         if group:
-            c.eyebrow(36, ry + 20, group)
+            c.glyph(glyphs[group], 36, ry + 9, 14, "ink3")
+            c.eyebrow(58, ry + 20, group)
         for label, slug, x in row:
-            c.chip(x, ry, label, size=13, h=chip_h, icon=slug)
+            if slug:
+                c.chip(x, ry, label, size=13, h=chip_h, icon=slug, brand_color=slug not in INK_ICONS)
+            else:
+                c.chip(x, ry, label, size=13, h=chip_h, glyph="sparkles" if label != "Playwright" else "activity")
     return c
 
 
@@ -396,6 +461,8 @@ def main():
     both("project-atlas", featured)
     for proj in PROJECTS:
         both(f"project-{proj['slug']}", project(proj))
+    for item in MORE:
+        both(f"more-{item['slug']}", more(item))
     both("path", path)
     for item in LINKS:
         both(f"link-{item['slug']}", link(item))

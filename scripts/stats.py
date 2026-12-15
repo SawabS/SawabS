@@ -125,6 +125,10 @@ EASE, SETTLE = spring(duration=0.7, bounce=0)
 DRAW, DRAW_T = spring(duration=1.4, bounce=0)
 
 
+GLYPHS = {"Contributions": "activity", "Commits": "git-commit-horizontal", "Pull requests": "git-pull-request",
+          "Code reviews": "eye", "Stars earned": "star", "Repositories": "folder-git-2", "Longest streak": "flame"}
+
+
 def reveal(c, cls="rv"):
     c.css.append(f".{cls}{{animation:{cls} {SETTLE:.2f}s backwards;animation-timing-function:{EASE};"
                  f"animation-delay:calc(var(--i,0) * 45ms + 80ms)}}"
@@ -138,10 +142,11 @@ def summary_card(s):
              [("Repositories", short(s["repos"])), ("Longest streak", f"{s['streak']}d")])
 
     def build(theme):
-        c = Card(WIDE, 176, theme, f"On GitHub since {s['since']}: " +
+        c = Card(WIDE, 192, theme, f"On GitHub since {s['since']}: " +
                  ", ".join(f"{v} {k.lower()}" for k, v in tiles))
         c.frame()
-        c.eyebrow(32, 46, f"On GitHub since {s['since']}")
+        c.icon("github", 32, 35, 15, "ink3")
+        c.eyebrow(54, 46, f"On GitHub since {s['since']}")
         n = len(tiles)
         gap = 10
         tw = (WIDE - 64 - gap * (n - 1)) / n
@@ -149,10 +154,12 @@ def summary_card(s):
             x = 32 + i * (tw + gap)
             last = i == n - 1
             c.add(f'<g class="sp rv" style="--i:{i}">')
-            c.add(f'<rect x="{x:.1f}" y="66" width="{tw:.1f}" height="80" rx="16" fill="{c.p["card2"]}" '
+            c.add(f'<rect x="{x:.1f}" y="66" width="{tw:.1f}" height="96" rx="16" fill="{c.p["card2"]}" '
                   f'stroke="{c.p["green"] if last else c.p["rim"]}"/>')
-            c.text(x + 16, 108, value, size=28, weight=600, fill="greenT" if last else "ink")
-            c.text(x + 16, 130, label, size=12, fill="ink3")
+            accent = ["azure", "green", "orange", "amber", "azure", "green"][i]
+            c.glyph(GLYPHS.get(label, "activity"), x + 16, 80, 17, "greenT" if last else c.p[accent])
+            c.text(x + 16, 128, value, size=28, weight=600, fill="greenT" if last else "ink")
+            c.text(x + 16, 148, label, size=12, fill="ink3")
             c.add("</g>")
         reveal(c)
         return c
@@ -172,7 +179,8 @@ def activity_card(s):
         c = Card(WIDE, 236, theme, f"{total} contributions in the last 12 months; busiest week {peak} (week of {when})")
         p = c.p
         c.frame()
-        c.eyebrow(32, 46, "Last 12 months")
+        c.glyph("activity", 32, 35, 15, "ink3")
+        c.eyebrow(54, 46, "Last 12 months")
         c.two_tone(32, 84, f"{total:,} contributions. ", f"Busiest week: {peak}.", size=26)
         wx, wy, ww, wh = 32, 104, WIDE - 64, 104
         c.add(f'<rect x="{wx}" y="{wy}" width="{ww}" height="{wh}" rx="14" fill="{p["well"] if theme == "light" else "#14151B"}"/>')
@@ -220,7 +228,8 @@ def languages_card(s):
         p = c.p
         cols = [p["azure"], p["green"], p["orange"], p["amber"], "#9D7BFF", p["ink3"]]
         c.frame()
-        c.eyebrow(26, 46, "Languages in my repos")
+        c.glyph("code-xml", 26, 35, 15, "ink3")
+        c.eyebrow(48, 46, "Languages in my repos")
         segs = [(n, v[0]) for n, v in top] + ([("Other", rest)] if rest > 0 else [])
         x, bw, gap = 26.0, HALF - 52, 3
         usable = bw - gap * (len(segs) - 1)
@@ -254,7 +263,8 @@ def weekday_card(s):
         c = Card(HALF, 232, theme, "Contributions by weekday" + (f", busiest on {full[bi]}" if bi is not None else ""))
         p = c.p
         c.frame()
-        c.eyebrow(26, 46, "When I ship")
+        c.glyph("clock-3", 26, 35, 15, "ink3")
+        c.eyebrow(48, 46, "When I ship")
         if bi is not None:
             c.text(HALF - 26, 46, f"Busiest: {full[bi]}", size=12, fill="ink3", anchor="end")
         base, top_h = 186, 110
@@ -284,7 +294,7 @@ def placeholder(name, w, h, title):
     both(name, build)
 
 
-CARDS = [("stats-summary", WIDE, 176, "On GitHub"), ("stats-activity", WIDE, 236, "Last 12 months"),
+CARDS = [("stats-summary", WIDE, 192, "On GitHub"), ("stats-activity", WIDE, 236, "Last 12 months"),
          ("stats-languages", HALF, 232, "Languages in my repos"), ("stats-weekdays", HALF, 232, "When I ship")]
 
 

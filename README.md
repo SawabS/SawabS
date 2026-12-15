@@ -23,13 +23,24 @@
 </p>
 
 <p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/path-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/path-light.svg"/><img src="assets/path-light.svg" width="100%" alt="The path so far: electrical engineering, LTE support engineer, MSc in AI, AI research engineer, and now tokenizing Kurdish"/></picture>
+<a href="https://sawabs.github.io/vejin/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-vejin-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/more-vejin-light.svg"/><img src="assets/more-vejin-light.svg" width="32%" alt="Vejin: a reading room for Feqiyê Teyran's Bêyta Dilî"/></picture></a>
+<a href="https://sawabs.github.io/family-tree-studio/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-kinship-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/more-kinship-light.svg"/><img src="assets/more-kinship-light.svg" width="32%" alt="Kinship Studio: a local-first family tree whiteboard"/></picture></a>
+<a href="https://github.com/SawabS/ADB_GroupProject"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-krg-graph-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/more-krg-graph-light.svg"/><img src="assets/more-krg-graph-light.svg" width="32%" alt="KRG open data modelled as a Neo4j graph"/></picture></a>
+</p>
+<p>
+<a href="https://github.com/SawabS/fuzzy_cbp_controller"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-fuzzy-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/more-fuzzy-light.svg"/><img src="assets/more-fuzzy-light.svg" width="32%" alt="Fuzzy CPB controller: a Mamdani controller for a bypass pump"/></picture></a>
+<a href="https://sawabs.github.io/model-usage-calculator/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-cost-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/more-cost-light.svg"/><img src="assets/more-cost-light.svg" width="32%" alt="Model cost calculator for LLM workloads"/></picture></a>
+<a href="https://sawabs.github.io/DetectiveConanMainPlot/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-conan-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/more-conan-light.svg"/><img src="assets/more-conan-light.svg" width="32%" alt="Conan Casebook: a Detective Conan watchlist"/></picture></a>
 </p>
 
 <p>
-<a href="https://sawabs.github.io/portfolio/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-portfolio-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/link-portfolio-light.svg"/><img src="assets/link-portfolio-light.svg" width="32%" alt="Visit my portfolio"/></picture></a>
-<a href="https://www.linkedin.com/in/sawabsarkavri22"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/link-linkedin-light.svg"/><img src="assets/link-linkedin-light.svg" width="32%" alt="Connect on LinkedIn"/></picture></a>
-<a href="mailto:sawabsarkavri@proton.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-email-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/link-email-light.svg"/><img src="assets/link-email-light.svg" width="32%" alt="Email me at sawabsarkavri@proton.me"/></picture></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/path-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/path-light.svg"/><img src="assets/path-light.svg" width="100%" alt="The path so far: electrical engineering, LTE support engineer, MSc in AI, AI research engineer, and now tokenizing Kurdish. Also verified: IBM Develop Generative AI Applications and edX Linux Commands and Shell Scripting"/></picture>
+</p>
+
+<p>
+<a href="https://sawabs.github.io/portfolio/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-portfolio-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/link-portfolio-light.svg"/><img src="assets/link-portfolio-light.svg" width="32%" alt="Portfolio: sawabs.github.io/portfolio"/></picture></a>
+<a href="https://www.linkedin.com/in/sawabsarkavri22"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/link-linkedin-light.svg"/><img src="assets/link-linkedin-light.svg" width="32%" alt="LinkedIn: in/sawabsarkavri22"/></picture></a>
+<a href="mailto:sawabsarkavri@proton.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-email-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/link-email-light.svg"/><img src="assets/link-email-light.svg" width="32%" alt="Email: sawabsarkavri@proton.me"/></picture></a>
 </p>
 
 <p>
@@ -59,8 +70,12 @@ I'm **Sawab Sarkavri**, an AI engineer in Erbil. I'm an AI research engineer at 
 - [ARO Publication Guide](https://sawabs.github.io/ARO-Publishing-Guide/): a companion for publishing in ARO, the scientific journal of Koya University.
 - [HITEX 26 Explorer](https://sawabs.github.io/HITEX-26-Conference-Explorer/): an independent planner for the HITEX 2026 conference in Erbil.
 
+**Also built:** [Vejin](https://sawabs.github.io/vejin/), [Kinship Studio](https://sawabs.github.io/family-tree-studio/), [KRG open data graph](https://github.com/SawabS/ADB_GroupProject), [Fuzzy CPB controller](https://github.com/SawabS/fuzzy_cbp_controller), [Model cost calculator](https://sawabs.github.io/model-usage-calculator/), [Conan Casebook](https://sawabs.github.io/DetectiveConanMainPlot/)
+
+**Also verified:** IBM Develop Generative AI Applications (Coursera), Linux Commands and Shell Scripting (edX)
+
 **Find me:** [Portfolio](https://sawabs.github.io/portfolio/), [LinkedIn](https://www.linkedin.com/in/sawabsarkavri22), [Email](mailto:sawabsarkavri@proton.me)
 
 </details>
 
-<sub>Cards are drawn by <code>scripts/</code> and the stats refresh every 6 hours. Motion runs on Apple-style springs and stops when your system asks for reduced motion.</sub>
+<sub>Cards are drawn by <code>scripts/</code>; stats refresh every 6 hours. Icons: Lucide (ISC) and Simple Icons (CC0). Motion runs on Apple-style springs and stops when your system asks for reduced motion.</sub>

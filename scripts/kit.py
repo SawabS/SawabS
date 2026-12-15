@@ -129,7 +129,15 @@ def _face(family, weight, chars):
             f"font-display:swap;src:url(data:font/woff2;base64,{base64.b64encode(buf.getvalue()).decode()}) format('woff2')}}")
 
 
-ICONS = json.load(open(os.path.join(HERE, "icons.json")))
+ICONS = json.load(open(os.path.join(HERE, "icons.json")))        # Simple Icons, CC0
+LUCIDE = json.load(open(os.path.join(HERE, "lucide.json")))      # Lucide, ISC (LICENSE-lucide.txt)
+
+
+def mix(a, b, t):
+    """Blend hex colour a toward b by t (0 gives a, 1 gives b)."""
+    pa = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+    pb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * t):02X}" for x, y in zip(pa, pb))
 
 
 class Card:
@@ -179,6 +187,28 @@ class Card:
         self.add(f'<path transform="translate({x:.1f} {y:.1f}) scale({size / 24:.4f})" '
                  f'fill="{self.color(color) if color else "#" + ic["hex"]}" d="{ic["path"]}"/>')
 
+    def glyph(self, name, x, y, size, color="ink", width=2):
+        """A Lucide line icon in a size x size box."""
+        k = size / 24
+        self.add(f'<g transform="translate({x:.1f} {y:.1f}) scale({k:.4f})" fill="none" stroke="{self.color(color)}" '
+                 f'stroke-width="{width / k * k:.2f}" stroke-linecap="round" stroke-linejoin="round">{LUCIDE[name]}</g>')
+
+    def tile(self, x, y, size, accent, name=None, brand=None, radius=None):
+        """The engine's pictogram tile: a soft tinted square holding one icon."""
+        p = self.p
+        col = p.get(accent, accent)
+        dark = self.theme == "dark"
+        fill = mix(col, p["card"], .84 if dark else .88)
+        rim = mix(col, p["card"], .62 if dark else .7)
+        r = radius or size * .3
+        self.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{size}" height="{size}" rx="{r:.1f}" fill="{fill}" stroke="{rim}"/>')
+        g = size * .5
+        if name:
+            ink = col if dark else mix(col, "#000000", .18)
+            self.glyph(name, x + (size - g) / 2, y + (size - g) / 2, g, ink, 2)
+        elif brand:
+            self.icon(brand, x + (size - g) / 2, y + (size - g) / 2, g, col)
+
     def frame(self, radius=24, featured=False, glow=True):
         """Card surface: 1px rim, generous radius, a soft light from the top edge."""
         p = self.p
@@ -201,9 +231,11 @@ class Card:
         c = f' class="{cls}"' if cls else ""
         self.add(f'<rect x="{x}" y="{y}" width="{w}" height="2" rx="1" fill="url(#{g})"{c}/>')
 
-    def chip(self, x, y, label, kind="outline", size=12.5, h=28, icon=None):
+    def chip(self, x, y, label, kind="outline", size=12.5, h=28, icon=None, glyph=None, brand_color=False):
+        """Pill chip. icon = Simple Icons brand slug, glyph = Lucide name."""
         p = self.p
-        w = measure(label, size, 500) + 24 + (20 if icon else 0)
+        lead = 20 if (icon or glyph) else 0
+        w = measure(label, size, 500) + 24 + lead
         if kind == "outline":
             bg, fg, st = p["card"], p["ink2"], f' stroke="{p["rim"]}"'
         else:
@@ -214,7 +246,13 @@ class Card:
         self.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h}" rx="{h / 2}" fill="{bg}"{st}/>')
         tx = x + 12
         if icon:
-            self.icon(icon, tx, y + (h - 14) / 2, 14, "ink2")
+            col = None if brand_color else "ink2"
+            if brand_color and self.theme == "dark" and ICONS[icon]["hex"].upper() in ("000000", "181717", "222222", "02262B", "0F0F0F"):
+                col = "ink2"
+            self.icon(icon, tx, y + (h - 14) / 2, 14, col)
+            tx += 20
+        elif glyph:
+            self.glyph(glyph, tx, y + (h - 14) / 2, 14, fg if kind != "outline" else "ink3", 2.2)
             tx += 20
         self.text(tx, y + h / 2 + size * .35, label, size=size, weight=500, fill=fg)
         return w
