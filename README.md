@@ -1,5 +1,5 @@
 <p align="center">
-<a href="https://sawabs.github.io/portfolio/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg"/><img src="assets/hero-light.svg" width="100%" alt="Sawab Sarkavri, AI engineer in Erbil. I teach machines to read Kurdish. A live tokenizer merges a Bahdini sentence from 15 tokens to 4."/></picture></a>
+<a href="https://sawabs.github.io/portfolio/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg"/><img src="assets/hero-light.svg" width="100%" alt="Sawab Sarkavri, AI engineer in Erbil. I teach machines to read Kurdish. Byte-pair encoding merges a Bahdini sentence from 15 tokens to 4, above the Erbil Citadel."/></picture></a>
 </p>
 
 <p>
@@ -59,4 +59,4 @@ I'm **Sawab Sarkavri**, an AI engineer in Erbil. I'm an AI research engineer at 
 
 </details>
 
-<sub>Cards are drawn by <code>scripts/</code>; stats refresh every 6 hours. Logos and their licences are listed in <code>scripts/LOGOS.md</code>. Motion runs on Apple-style springs and stops when your system asks for reduced motion.</sub>
+<sub>Cards are drawn by <code>scripts/</code>; stats refresh every 6 hours. Logos and their licences are listed in <code>scripts/LOGOS.md</code>. The cards dress for the season (snow and frost in winter, Newroz petals in spring, sparkles in summer, leaves in autumn) and the motion runs on Apple-style springs; it all stops when your system asks for reduced motion.</sub>

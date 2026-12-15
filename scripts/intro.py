@@ -4,7 +4,9 @@
 Edit the data below and run `python3 scripts/intro.py`. No token needed.
 Icons: Lucide (ISC) for pictograms, Simple Icons (CC0) for brands.
 """
-from kit import (HALF, SMOOTH, SNAPPY, THIRD, WIDE, Card, both, measure, mix, spring, wrap)
+from kit import (HALF, SEASON, SEASONS, SMOOTH, SNAPPY, THIRD, WIDE, Card, both, measure, mix, spring, wrap)
+import math
+import random
 
 EYEBROW = "Sawab Sarkavri · AI engineer · Erbil"
 HEAD = ("I teach machines", "to read Kurdish.")
@@ -190,14 +192,119 @@ def pct(s):
     return f"{s / LOOP * 100:.3f}%"
 
 
+HERO_H = 520
+
+
+def scene(c, top):
+    """The bottom of the hero: Zagros ridges and the Erbil Citadel on its mound,
+    dressed for the season, standing on a kilim band."""
+    p, dark = c.p, c.theme == "dark"
+    W, H = c.w, c.h
+    rnd = random.Random(1966)
+    pal = {
+        "winter": (("#1E2A40", "#26344F", "#33445F"), ("#DCE7F5", "#C9D9EE", "#B5C9E4"), "#F4F9FF"),
+        "spring": (("#1D3A2C", "#25493A", "#2F5A47"), ("#D8EDDC", "#C4E3CB", "#ADD7B6"), "#FFE08A"),
+        "summer": (("#3A2E1E", "#4A3A24", "#5A472C"), ("#F3E3C2", "#ECD5A8", "#E2C58C"), "#FFE6A8"),
+        "autumn": (("#3A2320", "#4A2C25", "#5A372C"), ("#F1DCCB", "#E9C9B0", "#DDB592"), "#F7C27A"),
+    }[SEASON]
+    far, mid, near = pal[0] if dark else pal[1]
+    cap = pal[2]
+    clip = c.clip_id
+    out = []
+    # sky glow and a moon (or sun) low over the ridges
+    g = c.uid("sk")
+    glow = SEASONS[SEASON]["tint"]
+    c.defs.append(f'<radialGradient id="{g}" cx=".22" cy=".55" r=".6"><stop offset="0" stop-color="{glow}" stop-opacity="{.22 if dark else .35}"/>'
+                  f'<stop offset="1" stop-color="{glow}" stop-opacity="0"/></radialGradient>')
+    out.append(f'<rect x="0" y="{top - 60}" width="{W}" height="{H - top + 60}" fill="url(#{g})"/>')
+    mx, my = 64, top + 6
+    if dark:
+        out.append(f'<circle cx="{mx}" cy="{my}" r="15" fill="#F4F1E1" opacity=".9"/><circle cx="{mx + 6}" cy="{my - 4}" r="13" fill="{p["card"]}"/>')
+    else:
+        out.append(f'<circle cx="{mx}" cy="{my}" r="15" fill="#FFF6D6"/><circle cx="{mx}" cy="{my}" r="24" fill="#FFF6D6" opacity=".35"/>')
+
+    def ridge(base, amp, step, col, seed, snowline):
+        """A mountain ridge; above the snow line the same shape is drawn in snow."""
+        r = random.Random(seed)
+        xs = list(range(-40, W + 60, step))
+        ys = [base - r.uniform(.3, 1) * amp for _ in xs]
+        d = f"M-40 {H}L-40 {ys[0]:.1f}"
+        for i in range(1, len(xs)):
+            xm = (xs[i - 1] + xs[i]) / 2 + r.uniform(-step * .15, step * .15)
+            vy = max(ys[i - 1], ys[i]) + amp * r.uniform(.15, .35)
+            d += f"Q{xm - step * .18:.1f} {vy:.1f} {xm:.1f} {vy:.1f}Q{xm + step * .2:.1f} {vy:.1f} {xs[i]:.1f} {ys[i]:.1f}"
+        d += f"L{W + 60} {H}Z"
+        rg = c.uid("rg")
+        c.defs.append(f'<linearGradient id="{rg}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{mix(col, "#FFFFFF", .12 if dark else 0)}"/>'
+                      f'<stop offset="1" stop-color="{mix(col, "#000000", .25 if dark else .08)}"/></linearGradient>')
+        out.append(f'<path d="{d}" fill="url(#{rg})"/>')
+        if snowline is not None:
+            sc = c.uid("sl")
+            wave = f"M-40 {snowline:.1f}" + "".join(f"Q{x0 + 30:.1f} {snowline + r.uniform(-6, 9):.1f} {x0 + 60:.1f} {snowline + r.uniform(-3, 5):.1f}"
+                                                    for x0 in range(-40, W + 60, 60))
+            c.defs.append(f'<clipPath id="{sc}"><path d="{wave}L{W + 60} -10L-40 -10Z"/></clipPath>')
+            out.append(f'<g clip-path="url(#{sc})"><path d="{d}" fill="{cap}" opacity="{.92 if dark else 1}"/></g>')
+            out.append(f'<path d="{d}" fill="none" stroke="{cap}" stroke-width="1.2" opacity=".55"/>')
+
+    winter = SEASON == "winter"
+    ridge(top + 50, 58, 96, far, 11, top + 12 if winter else None)
+    ridge(top + 74, 40, 74, mid, 23, top + 46 if winter else None)
+
+    # the Citadel: an oval mound crowned by a ring of houses and its great south gate
+    cx, gy, mh = 290, H - 34, 52
+    top_y = gy - mh
+    mound = (f"M{cx - 250} {gy}C{cx - 205} {gy - 3} {cx - 196} {top_y + 2} {cx - 150} {top_y}"
+             f"L{cx + 150} {top_y}C{cx + 196} {top_y + 2} {cx + 205} {gy - 3} {cx + 250} {gy}Z")
+    body, wins, roofs = [], [], []
+    x = cx - 148
+    while x < cx + 146:
+        wdt = rnd.uniform(14, 30)
+        hgt = rnd.uniform(14, 30)
+        if abs(x + wdt / 2 - cx) < 30:          # leave room for the great south gate
+            x = cx + 30
+            continue
+        body.append(f"M{x:.1f} {top_y + 1}h{wdt:.1f}v{-hgt:.1f}h{-wdt:.1f}z")
+        roofs.append(f'<rect x="{x - .6:.1f}" y="{top_y + 1 - hgt - 2.5:.1f}" width="{wdt + 1.2:.1f}" height="3.6" rx="1.8"/>')
+        for k in range(int(wdt // 9)):
+            for rrow in range(int(hgt // 13)):
+                wins.append(f'<rect x="{x + 4 + k * 9:.1f}" y="{top_y + 1 - hgt + 6 + rrow * 11:.1f}" width="3" height="5" rx=".8"/>')
+        x += wdt + .8
+    gate = f"M{cx - 28} {top_y + 1}v-44q0 -10 10 -10h36q10 0 10 10v44z"
+    arch = f"M{cx - 11} {top_y + 1}v-24a11 11 0 0 1 22 0v24z"
+    cit = near
+    lit = "#FFD98A" if dark else "#8C7A55"
+    out.append(f'<path d="{mound}" fill="{cit}"/><path d="{"".join(body)}{gate}" fill="{cit}"/>')
+    out.append(f'<path d="{arch}" fill="{p["card"] if dark else "#F7F4EE"}" opacity=".85"/>')
+    out.append(f'<g fill="{lit}" opacity="{.75 if dark else .5}">{"".join(wins)}</g>')
+    if winter:
+        out.append(f'<g fill="{cap}">{"".join(roofs)}<rect x="{cx - 29}" y="{top_y - 55}" width="58" height="4" rx="2"/>'
+                   f'<path d="M{cx - 196} {top_y + 6}C{cx - 175} {top_y + 1} {cx - 160} {top_y + 1} {cx - 150} {top_y + 1}'
+                   f'M{cx + 150} {top_y + 1}C{cx + 160} {top_y + 1} {cx + 175} {top_y + 1} {cx + 196} {top_y + 6}" fill="none" stroke="{cap}" stroke-width="3"/></g>')
+    # the flagpole above the gate
+    out.append(f'<path d="M{cx} {top_y - 53}v-22" stroke="{cit}" stroke-width="1.6"/>'
+               f'<path class="flag" d="M{cx} {top_y - 75}h16l-3.5 5 3.5 5h-16z" fill="{BRAND_FLAG}"/>')
+    c.css.append(".flag{transform-box:fill-box;transform-origin:0 50%;animation:fl 3s ease-in-out infinite alternate}"
+                 "@keyframes fl{from{transform:skewY(-4deg) scaleX(.96)}to{transform:skewY(4deg) scaleX(1)}}")
+    # ground: snow (or grass) and a kilim band woven along it
+    gcol = cap if winter else near
+    out.append(f'<path d="M0 {gy + 2}Q{W * .25:.0f} {gy - 5} {W * .5:.0f} {gy + 1}T{W} {gy}V{H}H0Z" fill="{gcol}" opacity="{.97 if winter else .85}"/>')
+    c.add(f'<g clip-path="url(#{clip})">{"".join(out)}</g>')
+    c.kilim(30, gy + 18, W - 60, "", .9 if not dark else .8, woven=True)
+
+
+BRAND_FLAG = "#F75D21"
+
+
 def hero(theme):
     steps = bpe_steps()
     counts = [sum(len(w) for w in s) for _, s in steps]
-    c = Card(WIDE, 404, theme,
-             f"{EYEBROW}. {HEAD[0]} {HEAD[1]} {ABOUT} A live tokenizer merges the Bahdini sentence "
-             f"for “I speak Kurdish” from {counts[0]} tokens to {counts[-1]}.")
+    c = Card(WIDE, HERO_H, theme,
+             f"{EYEBROW}. {HEAD[0]} {HEAD[1]} {ABOUT} Byte-pair encoding merges the Bahdini sentence "
+             f"for “I speak Kurdish” from {counts[0]} tokens to {counts[-1]}, above the Erbil Citadel in {SEASON}.")
     p = c.p
-    c.frame()
+    c.frame(particles=0)
+    scene(c, 410)
+    c.add(c._particles(46))
     x = 40
     c.add('<g class="rise">')
     c.eyebrow(x, 60, EYEBROW)
@@ -216,10 +323,10 @@ def hero(theme):
     c.add(f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="20" fill="{p["card2"]}" stroke="{p["rim"]}"/>')
     ix, iw = px + 22, pw - 44
     c.glyph("languages", ix, py + 24, 15, "greenT")
-    c.eyebrow(ix + 22, py + 36, "Live tokenizer", fill="greenT")
-    tw_ = measure("Try it live", 12, 500)
-    c.text(px + pw - 40, py + 36, "Try it live", size=12, weight=500, fill="azureT", anchor="end")
-    c.glyph("arrow-up-right", px + pw - 36, py + 25, 14, "azureT")
+    c.eyebrow(ix + 22, py + 36, "Byte-pair encoding", fill="greenT")
+    c.text(px + pw - 22, py + 36, "Bahdini", size=12, fill="ink3", anchor="end")
+    if SEASONS[SEASON]["cap"]:
+        c.top_layer.append(c.snowcap(px, py, pw, 20, depth=9, salt="panel"))
     wy, wh = py + 54, 156
     c.add(f'<rect x="{ix}" y="{wy}" width="{iw}" height="{wh}" rx="14" fill="{p["well"] if theme == "light" else "#14151B"}"/>')
 
@@ -408,6 +515,10 @@ def film_card(c, item):
         assert x + w <= CW - 18, item["title"]
         c.chip(x, 168, ch, size=11.5, h=24)
         x += w + 6
+    if SEASONS[SEASON]["cap"]:
+        c.add(c.snowcap(.5, .5, CW - 1, 20, depth=8, salt=item["title"]))
+    corner = SEASONS[SEASON]["orn"][0 if c.theme == "dark" else 1]
+    c.add(c.rosette(CW - 26, CH - 26, 15, corner, .2 if c.theme == "dark" else .25))
 
 
 def strip(theme):
@@ -420,7 +531,7 @@ def strip(theme):
     names = "; ".join(f"{i['title']}: {i['desc']}" for r in rows for i in r)
     c = Card(WIDE, H, theme, f"{sum(len(r) for r in rows)} public projects in two moving film strips. {names}")
     p = c.p
-    c.frame()
+    c.frame(particles=44, on_top=True)
     c.glyph("layers", 32, 31, 15, "ink3")
     c.eyebrow(54, 42, "Projects and repos")
     c.text(WIDE - 32, 42, f"{sum(len(r) for r in rows)} public projects", size=12.5, fill="ink3", anchor="end")
@@ -464,7 +575,7 @@ def path(theme):
     c = Card(WIDE, 404, theme, "The path so far: " + "; ".join(
         f"{s['title']}, {s['sub']}, {s['when']}" for s in PATH) + ". Also verified: " +
         "; ".join(t for _, t in CERTS))
-    c.frame()
+    c.frame(particles=20)
     c.eyebrow(36, 50, "The path so far")
     c.two_tone(36, 92, "Cell towers. ", "Then language models.", size=30)
     gw = (WIDE - 72 - 12) / 2
@@ -525,7 +636,7 @@ def stack(theme):
     pairs = [STACK[i:i + 2] for i in range(0, len(STACK), 2)]
     h = 96 + len(pairs) * row_h + 4
     c = Card(WIDE, h, theme, "Tech stack: " + "; ".join(f"{g}: {', '.join(n for _, n in items)}" for g, items in STACK))
-    c.frame()
+    c.frame(particles=26)
     c.glyph("code-xml", 32, 35, 15, "ink3")
     c.eyebrow(54, 46, "Tech stack")
     c.text(WIDE - 32, 46, "From the repos I ship", size=12.5, fill="ink3", anchor="end")
