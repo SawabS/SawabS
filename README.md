@@ -11,7 +11,7 @@
 </p>
 <p>
 <a href="https://github.com/SawabS/mcp-index"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-mcp-index-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/project-mcp-index-light.svg"/><img src="assets/project-mcp-index-light.svg" width="49%" alt="MCP Index: a source-first knowledge base for the Model Context Protocol"/></picture></a>
-<a href="https://github.com/SawabS/noor-ui"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-noor-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/project-noor-light.svg"/><img src="assets/project-noor-light.svg" width="49%" alt="Noor UI: a monochrome React design system for English, Kurdish and Arabic"/></picture></a>
+<a href="https://sawabs.github.io/vejin/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-vejin-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/project-vejin-light.svg"/><img src="assets/project-vejin-light.svg" width="49%" alt="Vejin: a reading room for Feqiyê Teyran's Bêyta Dilî in four scripts"/></picture></a>
 </p>
 <p>
 <a href="https://github.com/SawabS/halo-design-skill"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-halo-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/project-halo-light.svg"/><img src="assets/project-halo-light.svg" width="49%" alt="Halo: a bilingual design skill for AI agents"/></picture></a>
@@ -23,7 +23,7 @@
 </p>
 
 <p>
-<a href="https://sawabs.github.io/vejin/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-vejin-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/more-vejin-light.svg"/><img src="assets/more-vejin-light.svg" width="32%" alt="Vejin: a reading room for Feqiyê Teyran's Bêyta Dilî"/></picture></a>
+<a href="https://github.com/SawabS/ML_exam"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-ml-exam-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/more-ml-exam-light.svg"/><img src="assets/more-ml-exam-light.svg" width="32%" alt="ML and DL assessment: a 60-question exam from 304 authored questions"/></picture></a>
 <a href="https://sawabs.github.io/family-tree-studio/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-kinship-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/more-kinship-light.svg"/><img src="assets/more-kinship-light.svg" width="32%" alt="Kinship Studio: a local-first family tree whiteboard"/></picture></a>
 <a href="https://github.com/SawabS/ADB_GroupProject"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-krg-graph-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/more-krg-graph-light.svg"/><img src="assets/more-krg-graph-light.svg" width="32%" alt="KRG open data modelled as a Neo4j graph"/></picture></a>
 </p>
@@ -38,9 +38,12 @@
 </p>
 
 <p>
-<a href="https://sawabs.github.io/portfolio/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-portfolio-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/link-portfolio-light.svg"/><img src="assets/link-portfolio-light.svg" width="32%" alt="Portfolio: sawabs.github.io/portfolio"/></picture></a>
-<a href="https://www.linkedin.com/in/sawabsarkavri22"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/link-linkedin-light.svg"/><img src="assets/link-linkedin-light.svg" width="32%" alt="LinkedIn: in/sawabsarkavri22"/></picture></a>
-<a href="mailto:sawabsarkavri@proton.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-email-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/link-email-light.svg"/><img src="assets/link-email-light.svg" width="32%" alt="Email: sawabsarkavri@proton.me"/></picture></a>
+<a href="https://sawabs.github.io/portfolio/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-portfolio-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/link-portfolio-light.svg"/><img src="assets/link-portfolio-light.svg" width="49%" alt="Portfolio: sawabs.github.io/portfolio"/></picture></a>
+<a href="https://www.linkedin.com/in/sawabsarkavri22"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/link-linkedin-light.svg"/><img src="assets/link-linkedin-light.svg" width="49%" alt="LinkedIn: in/sawabsarkavri22"/></picture></a>
+</p>
+<p>
+<a href="mailto:sawabsarkavri@proton.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-email-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/link-email-light.svg"/><img src="assets/link-email-light.svg" width="49%" alt="Email: sawabsarkavri@proton.me"/></picture></a>
+<a href="https://huggingface.co/SawabS"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-huggingface-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/link-huggingface-light.svg"/><img src="assets/link-huggingface-light.svg" width="49%" alt="Hugging Face: huggingface.co/SawabS"/></picture></a>
 </p>
 
 <p>
@@ -64,17 +67,17 @@ I'm **Sawab Sarkavri**, an AI engineer in Erbil. I'm an AI research engineer at 
 - [AI Engineering Blueprint](https://sawabs.github.io/ai-engineering-blueprint/): a course that grows one API call into a production AI system, with 19 lessons and 35 interactives.
 - [Kurdish Data Explorer](https://github.com/SawabS/NLP_KurdishDataExplorer): topic models over 100,000 Sorani documents, embedding comparison and grounded Q&A.
 - [MCP Index](https://github.com/SawabS/mcp-index): a source-first knowledge base for the Model Context Protocol.
-- [Noor UI](https://github.com/SawabS/noor-ui): a React design system for English, Kurdish and Arabic, right to left included.
+- [Vejin](https://sawabs.github.io/vejin/): Feqiyê Teyran's Bêyta Dilî in Kurdish Arabic script, Kurmanji Latin, Arabic and English.
 - [Halo](https://github.com/SawabS/halo-design-skill): a design skill for AI agents that builds calm, bilingual interfaces.
 - [Gotop tablet driver](https://github.com/SawabS/gotop-t501-tablet-linux): pressure-sensitive Linux support for VINSA, 10moons and other Gotop tablets.
 - [ARO Publication Guide](https://sawabs.github.io/ARO-Publishing-Guide/): a companion for publishing in ARO, the scientific journal of Koya University.
 - [HITEX 26 Explorer](https://sawabs.github.io/HITEX-26-Conference-Explorer/): an independent planner for the HITEX 2026 conference in Erbil.
 
-**Also built:** [Vejin](https://sawabs.github.io/vejin/), [Kinship Studio](https://sawabs.github.io/family-tree-studio/), [KRG open data graph](https://github.com/SawabS/ADB_GroupProject), [Fuzzy CPB controller](https://github.com/SawabS/fuzzy_cbp_controller), [Model cost calculator](https://sawabs.github.io/model-usage-calculator/), [Conan Casebook](https://sawabs.github.io/DetectiveConanMainPlot/)
+**Also built:** [ML and DL assessment](https://github.com/SawabS/ML_exam), [Kinship Studio](https://sawabs.github.io/family-tree-studio/), [KRG open data graph](https://github.com/SawabS/ADB_GroupProject), [Fuzzy CPB controller](https://github.com/SawabS/fuzzy_cbp_controller), [Model cost calculator](https://sawabs.github.io/model-usage-calculator/), [Conan Casebook](https://sawabs.github.io/DetectiveConanMainPlot/)
 
 **Also verified:** IBM Develop Generative AI Applications (Coursera), Linux Commands and Shell Scripting (edX)
 
-**Find me:** [Portfolio](https://sawabs.github.io/portfolio/), [LinkedIn](https://www.linkedin.com/in/sawabsarkavri22), [Email](mailto:sawabsarkavri@proton.me)
+**Find me:** [Portfolio](https://sawabs.github.io/portfolio/), [LinkedIn](https://www.linkedin.com/in/sawabsarkavri22), [Hugging Face](https://huggingface.co/SawabS), [Email](mailto:sawabsarkavri@proton.me)
 
 </details>
 

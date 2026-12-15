@@ -11,7 +11,7 @@ HEAD = ("I teach machines", "to read Kurdish.")
 ABOUT = ("AI research engineer at Newroz Telecom and MSc AI student. I build agentic "
          "systems and enterprise AI, and I help language models work for Kurdish.")
 FACTS = [("MSc AI, GPA 4.00", "green", "graduation-cap"),
-         ("1,000-item Kurdish LLM benchmark", "outline", "chart-column")]
+         ("9 live sites on GitHub Pages", "outline", "globe")]
 
 # The live tokenizer from the portfolio: BPE trained on a small Bahdini corpus,
 # shown after 0, 4, 7 and 15 merges (see tokenizer.js in SawabS/portfolio).
@@ -39,9 +39,9 @@ PROJECTS = [
     dict(slug="mcp-index", tag="Systems", accent="orange", icon="plug", live=False, title="MCP Index",
          desc="A source-first knowledge base for the Model Context Protocol, with 19,638 registry servers and a chat that cites commits.",
          chips=["Next.js", "RAG", "Obsidian"]),
-    dict(slug="noor", tag="Interfaces", accent="amber", icon="sun", live=False, title="Noor UI",
-         desc="A monochrome React design system for AI products in English, Kurdish and Arabic, right to left included.",
-         chips=["React", "TypeScript", "WCAG 2.2 AA"]),
+    dict(slug="vejin", tag="Kurdish literature", accent="amber", icon="feather", live=True, title="Vejin",
+         desc="A reading room for Feqiyê Teyran's Bêyta Dilî in Kurdish Arabic script, Kurmanji Latin, Arabic and English.",
+         chips=["Classical poetry", "Four scripts"]),
     dict(slug="halo", tag="Interfaces", accent="amber", icon="sparkles", live=False, title="Halo",
          desc="A design skill for AI agents that builds calm, bilingual interfaces with quiet motion and vector PDF.",
          chips=["Agent skill", "MIT licence"]),
@@ -57,8 +57,8 @@ PROJECTS = [
 ]
 
 MORE = [
-    dict(slug="vejin", icon="feather", accent="amber", live=True, title="Vejin",
-         desc="A reading room for Feqiyê Teyran's Bêyta Dilî in four scripts."),
+    dict(slug="ml-exam", icon="graduation-cap", accent="azure", live=False, title="ML and DL assessment",
+         desc="A 60-question exam drawn from 304 authored machine learning questions."),
     dict(slug="kinship", icon="users", accent="green", live=True, title="Kinship Studio",
          desc="A local-first family tree whiteboard that keeps records in your browser."),
     dict(slug="krg-graph", icon="database", accent="azure", live=False, title="KRG open data graph",
@@ -85,6 +85,7 @@ LINKS = [
     dict(slug="portfolio", title="Portfolio", sub="sawabs.github.io/portfolio"),
     dict(slug="linkedin", title="LinkedIn", sub="in/sawabsarkavri22"),
     dict(slug="email", title="Email", sub="sawabsarkavri@proton.me"),
+    dict(slug="huggingface", title="Hugging Face", sub="huggingface.co/SawabS"),
 ]
 
 STACK = [
@@ -406,7 +407,7 @@ def path(theme):
 # ---------------------------------------------------------------- links
 def link(item):
     def build(theme):
-        c = Card(THIRD, 84, theme, f"{item['title']}: {item['sub']}")
+        c = Card(HALF, 84, theme, f"{item['title']}: {item['sub']}")
         c.frame(radius=20)
         p = c.p
         x, y = 18, 20
@@ -416,12 +417,15 @@ def link(item):
         elif item["slug"] == "email":
             c.add(f'<rect x="{x}" y="{y}" width="44" height="44" rx="13" fill="#6D4AFF"/>')
             c.icon("protonmail", x + 11, y + 11, 22, "#FFFFFF")
+        elif item["slug"] == "huggingface":
+            c.add(f'<rect x="{x}" y="{y}" width="44" height="44" rx="13" fill="#FFD21E"/>')
+            c.icon("huggingface", x + 10, y + 10, 24, "#000000")
         else:
             c.add(f'<rect x="{x}" y="{y}" width="44" height="44" rx="13" fill="{p["ink"]}"/>')
             c.glyph("globe", x + 11, y + 11, 22, p["card"])
         c.text(76, 40, item["title"], size=16, weight=600)
         c.text(76, 60, item["sub"], size=12.5, fill="ink3")
-        c.glyph("arrow-up-right", THIRD - 36, 33, 18, "ink3")
+        c.glyph("arrow-up-right", HALF - 40, 33, 18, "ink3")
         return c
     return build
 
