@@ -5,7 +5,7 @@
 | Logos | Source | Licence |
 |---|---|---|
 | Tech stack tiles (Python, TypeScript, React, Docker and others) | [skill-icons](https://github.com/tandpfun/skill-icons), tile colour matched to the cards | MIT |
-| Hugging Face, OpenAI, Claude, MCP, Playwright, Fly.io | [svg-logos](https://github.com/gilbarbara/logos) via `@iconify-json/logos` | CC0 |
+| Hugging Face, OpenAI, Claude, MCP, Playwright, Fly.io, conda, Jupyter, pandas | [svg-logos](https://github.com/gilbarbara/logos) via `@iconify-json/logos` | CC0 |
 | NVIDIA, Neo4j, pytest, Coursera, edX, GitHub | [Simple Icons](https://simpleicons.org) | CC0 |
 | Proton Mail | Proton's own favicon, from [ProtonMail/WebClients](https://github.com/ProtonMail/WebClients) | Trademark of Proton AG |
 | LinkedIn | skill-icons' LinkedIn tile | Trademark of LinkedIn |

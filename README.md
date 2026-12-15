@@ -53,7 +53,7 @@
 </p>
 
 <p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg"/><img src="assets/stack-light.svg" width="100%" alt="Tech stack: Python, TypeScript, JavaScript, C++, Bash; React, Next.js, Vite, Tailwind, D3; FastAPI, Node.js, NestJS; PyTorch, Hugging Face, OpenAI, NVIDIA; Claude Code, MCP; Neo4j, PostgreSQL, SQLite; Docker, GitHub Actions, Linux, Vercel, Fly.io; Playwright, pytest, Vitest; Obsidian, Figma, LaTeX"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg"/><img src="assets/stack-light.svg" width="100%" alt="Tech stack: Python, TypeScript, JavaScript, C++, Bash; React, Next.js, Vite, Tailwind, D3; FastAPI, Node.js, NestJS; PyTorch, Hugging Face, OpenAI, NVIDIA; Claude Code, MCP; Neo4j, PostgreSQL, SQLite; Docker, GitHub Actions, Linux, Vercel, Fly.io; Playwright, pytest, Vitest; Obsidian, Figma, LaTeX; conda, Jupyter, pandas"/></picture>
 </p>
 
 <details>
