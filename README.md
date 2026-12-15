@@ -28,7 +28,7 @@
 </p>
 
 <p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg"/><img src="assets/stack-light.svg" width="100%" alt="Tech stack: Languages: Python, TypeScript, JavaScript, C++, Bash; Frontend: React, Next.js, Vite, Tailwind, D3; Backend: FastAPI, Node.js, NestJS; AI and ML: PyTorch, Hugging Face, OpenAI, NVIDIA; AI agents: Claude Code, MCP, LangChain, LangGraph, Langfuse; Data: Neo4j, PostgreSQL, SQLite; DevOps and cloud: Docker, GH Actions, Linux, Vercel, Fly.io; Testing: Playwright, pytest, Vitest; Docs and design: Obsidian, Figma, LaTeX; Python tooling: conda, Jupyter, pandas"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg"/><img src="assets/stack-light.svg" width="100%" alt="Tech stack: Languages: Python, TypeScript, JavaScript, C++, Bash; Frontend: React, Next.js, Vite, Tailwind, D3; Backend: FastAPI, Node.js, NestJS; AI and ML: PyTorch, Hugging Face, OpenAI, NVIDIA; AI agents: Claude Code, MCP, LangChain, LangGraph, Langfuse; Data: Neo4j, PostgreSQL, SQLite; DevOps and cloud: Docker, GH Actions, Linux, Vercel, Fly.io, Supabase; Testing: Playwright, pytest, Vitest; Docs and design: Obsidian, Figma, LaTeX; Python tooling: conda, Jupyter, pandas"/></picture>
 </p>
 
 <details>

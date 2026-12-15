@@ -99,7 +99,7 @@ STACK = [
     ("AI agents", [("claude", "Claude Code"), ("mcp", "MCP"), ("langchain", "LangChain"), ("langgraph", "LangGraph"), ("langfuse", "Langfuse")]),
     ("Data", [("neo4j", "Neo4j"), ("postgres", "PostgreSQL"), ("sqlite", "SQLite")]),
     ("DevOps and cloud", [("docker", "Docker"), ("githubactions", "GH Actions"), ("linux", "Linux"),
-                          ("vercel", "Vercel"), ("fly", "Fly.io")]),
+                          ("vercel", "Vercel"), ("fly", "Fly.io"), ("supabase", "Supabase")]),
     ("Testing", [("playwright", "Playwright"), ("pytest", "pytest"), ("vitest", "Vitest")]),
     ("Docs and design", [("obsidian", "Obsidian"), ("figma", "Figma"), ("latex", "LaTeX")]),
     ("Python tooling", [("conda", "conda"), ("jupyter", "Jupyter"), ("pandas", "pandas")]),
@@ -464,9 +464,10 @@ def stack(theme):
         for col, (group, items) in enumerate(pair):
             x0 = cols[col]
             c.eyebrow(x0, y, group)
-            assert len(items) * pitch <= WIDE // 2 - 30, group
+            step = min(pitch, (WIDE // 2 - 34) / len(items))      # six in a group still fit
             for i, (key, name) in enumerate(items):
-                tx = x0 + i * pitch + (pitch - tile) / 2 - 8
+                assert measure(name, 11.5, 500) <= step + 4, name
+                tx = x0 + i * step + (step - tile) / 2 - 8
                 c.add(f'<g class="sp rv" style="--i:{r * 5 + i}">')
                 c.logo(key, tx, y + 14, tile)
                 c.add("</g>")
