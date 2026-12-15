@@ -202,8 +202,8 @@ def scene(c, top):
     W, H = c.w, c.h
     rnd = random.Random(1966)
     tint = SEASONS[SEASON]["tint"]
-    hill = mix(p["card"], "#FFFFFF" if dark else "#9FB3CC", .07 if dark else .22)
-    cit = mix(p["card"], "#FFFFFF" if dark else "#7F95B3", .13 if dark else .34)
+    hill = mix(p["card"], "#FFFFFF" if dark else "#9FB3CC", .06 if dark else .2)
+    cit = mix(p["card"], "#FFFFFF" if dark else "#6F86A6", .16 if dark else .42)
     out = []
     # a faint wash of the season's colour behind the skyline
     g = c.uid("sk")
@@ -216,27 +216,64 @@ def scene(c, top):
     for x in range(0, W + 120, 120):
         d += f"Q{x + 60} {top + r.uniform(6, 26):.0f} {x + 120} {top + r.uniform(28, 40):.0f}"
     out.append(f'<path d="{d}L{W} {H}Z" fill="{hill}"/>')
-    # the Citadel: mound, a ring of houses and the south gate, in one tone
-    cx, gy, mh = 300, H - 6, 30
-    ty = gy - mh
-    shape = [f"M{cx - 190} {gy}C{cx - 150} {gy - 2} {cx - 150} {ty} {cx - 116} {ty}H{cx + 116}C{cx + 150} {ty} {cx + 150} {gy - 2} {cx + 190} {gy}Z"]
-    wins = []
-    x = cx - 114
-    while x < cx + 112:
-        w = rnd.uniform(12, 22)
-        h = rnd.uniform(9, 18)
-        if abs(x + w / 2 - cx) < 20:
-            x = cx + 20
-            continue
-        shape.append(f"M{x:.1f} {ty + 1}h{w:.1f}v{-h:.1f}h{-w:.1f}z")
-        if dark and rnd.random() < .45:
-            wins.append(f'<rect x="{x + w / 2 - 1.2:.1f}" y="{ty + 1 - h + 5:.1f}" width="2.4" height="3.4" rx=".6"/>')
-        x += w + .6
-    shape.append(f"M{cx - 18} {ty + 1}v-24q0 -7 7 -7h22q7 0 7 7v24z")
+    # The south face, as seen from the bazaar at its foot: a wide, flat-topped
+    # mound; a continuous wall of house fronts with rounded buttresses; the arched
+    # gate between two round towers; the straight ramp; and the tall flag. One tone, no labels.
+    cx, gy = 300, H - 4
+    mh, wh = 30, 15                          # mound height, wall height
+    half_top, half_base = 176, 222           # half widths of the plateau and the base
+    ty = gy - mh                             # top of the mound
+    wy = ty - wh                             # top of the wall of houses
+    shape = [f"M{cx - half_base} {gy}C{cx - half_base + 34} {gy - 3} {cx - half_top - 12} {ty + 2} {cx - half_top} {ty}"
+             f"H{cx + half_top}C{cx + half_top + 12} {ty + 2} {cx + half_base - 34} {gy - 3} {cx + half_base} {gy}Z"]
+    # wall of house fronts, almost level, stepping a little from house to house
+    x, xs = cx - half_top + 2, []
+    while x < cx + half_top - 2:
+        w_ = rnd.uniform(26, 40)
+        xs.append((x, min(w_, cx + half_top - 2 - x), wy + rnd.choice((0, 0, 1, -1, 2))))
+        x += w_
+    for (x0, w_, top_) in xs:
+        shape.append(f"M{x0:.1f} {ty + .5}V{top_:.1f}h{w_ + .4:.1f}V{ty + .5}z")    # runs behind the gate, so no gaps
+    # the gate: a tall arched block between two round towers
+    gw, tw_ = 28, 12
+    gate_top, tower_top = wy - 15, wy - 6        # the gate stands well above the house fronts
+    shape.append(f"M{cx - gw / 2} {ty + .5}V{gate_top}h{gw}V{ty + .5}z")
+    for side in (-1, 1):
+        tx0 = cx + side * (gw / 2 + tw_ / 2 - 1) - tw_ / 2
+        shape.append(f"M{tx0:.1f} {ty + .5}V{tower_top + tw_ / 2:.1f}a{tw_ / 2} {tw_ / 2} 0 0 1 {tw_} 0V{ty + .5}z")
     out.append(f'<path d="{"".join(shape)}" fill="{cit}"/>')
-    out.append(f'<path d="M{cx - 7} {ty + 1}v-12a7 7 0 0 1 14 0v12z" fill="{p["card"]}" opacity=".7"/>')
-    if wins:
-        out.append(f'<g fill="#FFD98A" opacity=".55">{"".join(wins)}</g>')
+    # the ramp up the south slope to the gate, a shade lighter than the mound
+    out.append(f'<path d="M{cx - 9} {ty + .5}L{cx - 30} {gy}H{cx + 30}L{cx + 9} {ty + .5}z" fill="{mix(cit, "#FFFFFF", .1 if dark else .25)}"/>')
+    # buttresses: three soft ribs on each house front
+    rib = mix(cit, p["card"], .45)
+    ribs = []
+    for (x0, w_, top_) in xs:
+        if abs(x0 + w_ / 2 - cx) < 30:
+            continue
+        for k in (1, 2, 3):
+            bx = x0 + w_ * k / 4
+            ribs.append(f"M{bx:.1f} {ty}V{top_ + 6:.1f}")
+    out.append(f'<path d="{"".join(ribs)}" stroke="{rib}" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>')
+    # gate arch, ramp edge and the small windows high in the house fronts
+    out.append(f'<path d="M{cx - 7} {ty + .5}v-14a7 7 0 0 1 14 0v14z" fill="{p["card"]}" opacity=".75"/>')
+    out.append(f'<path d="M{cx - 9} {ty}L{cx - 30} {gy}M{cx + 9} {ty}L{cx + 30} {gy}" stroke="{rib}" stroke-width="1"/>')
+    wins = []
+    for (x0, w_, top_) in xs:
+        if abs(x0 + w_ / 2 - cx) < 30:
+            continue
+        for k in range(1, 4):
+            if rnd.random() < (.5 if dark else .7):
+                wins.append(f'<rect x="{x0 + w_ * (k - .5) / 3.2 + 2:.1f}" y="{top_ + 3.5:.1f}" width="2.2" height="3.2" rx=".5"/>')
+    out.append(f'<g fill="{"#FFD98A" if dark else rib}" opacity="{.6 if dark else .9}">{"".join(wins)}</g>')
+    # the tall flag beside the gate: red, white and green with a golden sun
+    fx, ftop = cx + 46, wy - 34
+    out.append(f'<path d="M{fx} {ty}V{ftop}" stroke="{cit}" stroke-width="1.6"/>')
+    out.append(f'<g class="flag"><rect x="{fx}" y="{ftop}" width="18" height="4" fill="#ED2024"/>'
+               f'<rect x="{fx}" y="{ftop + 4}" width="18" height="4" fill="#FFFFFF"/>'
+               f'<rect x="{fx}" y="{ftop + 8}" width="18" height="4" fill="#278E43"/>'
+               f'<circle cx="{fx + 9}" cy="{ftop + 6}" r="1.7" fill="#FEBD11"/></g>')
+    c.css.append(".flag{transform-box:fill-box;transform-origin:0 50%;animation:fw 4s ease-in-out infinite alternate}"
+                 "@keyframes fw{from{transform:skewY(-3deg)}to{transform:skewY(3deg)}}")
     c.add(f'<g clip-path="url(#{c.clip_id})">{"".join(out)}</g>')
 
 
