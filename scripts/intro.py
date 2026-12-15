@@ -4,7 +4,7 @@
 Edit the data below and run `python3 scripts/intro.py`. No token needed.
 Icons: Lucide (ISC) for pictograms, Simple Icons (CC0) for brands.
 """
-from kit import (HALF, SMOOTH, SNAPPY, THIRD, WIDE, Card, both, measure, spring, wrap)
+from kit import (HALF, SMOOTH, SNAPPY, THIRD, WIDE, Card, both, measure, mix, spring, wrap)
 
 EYEBROW = "Sawab Sarkavri · AI engineer · Erbil"
 HEAD = ("I teach machines", "to read Kurdish.")
@@ -14,11 +14,12 @@ FACTS = [("MSc AI, GPA 4.00", "green", "graduation-cap"),
          ("9 live sites on GitHub Pages", "outline", "globe")]
 
 # The live tokenizer from the portfolio: BPE trained on a small Bahdini corpus,
-# shown after 0, 4, 7 and 15 merges (see tokenizer.js in SawabS/portfolio).
+# played merge by merge, like tokenizer.js in SawabS/portfolio.
+TRY_URL = "https://sawabs.github.io/portfolio/"
 CORPUS = ["ئەز ب کوردی دئاخڤم", "تو ب کوردی دئاخڤی", "ئەم ب کوردی دخوینین",
           "ئەز کوردی دخوینم", "ئەو ب کوردی دنڤیسیت", "زمانێ مە کوردی یە"]
 SHOW, TARGET, GLOSS = "ئەز ب کوردی دئاخڤم", "کوردی", "“I speak Kurdish”, in Bahdini"
-STEPS = [0, 4, 7, 15]
+MAX_MERGES = 15          # every merge up to the point the sentence is four whole words
 
 # Every public project, one size of card, two film strips moving in opposite
 # directions. `live` marks a running site; `logo` uses the project's own favicon.
@@ -120,34 +121,52 @@ def _apply(syms, a, b):
     return out
 
 
-def bpe_stages():
+def bpe_steps():
+    """[(merges, segmentation)] for each merge count that changes the sentence."""
     freq = {}
     for line in CORPUS:
         for w in line.split():
             freq[w] = freq.get(w, 0) + 1
     words = [[list(w), f] for w, f in freq.items()]
     merges = []
-    while len(merges) < max(STEPS):
+    while len(merges) < MAX_MERGES:
         counts = {}
         for syms, f in words:
             for i in range(len(syms) - 1):
                 counts[(syms[i], syms[i + 1])] = counts.get((syms[i], syms[i + 1]), 0) + f
         if not counts:
             break
-        best = max(counts.items(), key=lambda kv: kv[1])[0]   # first seen wins ties
+        best = max(counts.items(), key=lambda kv: kv[1])[0]   # first seen wins ties, as in tokenizer.js
         merges.append(best)
         for w in words:
             w[0] = _apply(w[0], *best)
-    stages = []
-    for k in STEPS:
+    steps, prev = [], None
+    for k in range(len(merges) + 1):
         seg = []
         for w in SHOW.split():
             syms = list(w)
             for m in merges[:k]:
                 syms = _apply(syms, *m)
             seg.append(syms)
-        stages.append(seg)
-    return stages
+        flat = [t for w in seg for t in w]
+        if flat != prev:
+            steps.append((k, seg))
+        prev = flat
+    return steps
+
+
+HUES = ["blue", "purple", "teal", "orange", "pink", "papaya", "green"]       # tokenizer.js order
+HUE_HEX = {"blue": "#1D74FF", "purple": "#9D7BFF", "teal": "#2CB0A1", "orange": "#F75D21",
+           "pink": "#FF5C8A", "papaya": "#FF9F45", "green": "#11E7AA"}
+
+
+def hue_of(sym):
+    """tokenizer.js hueOf(): a stable colour per token string (UTF-16 code units, like JS)."""
+    h = 0
+    units = sym.encode("utf-16-le")
+    for i in range(0, len(units), 2):
+        h = (h * 31 + int.from_bytes(units[i:i + 2], "little")) & 0xFFFFFFFF
+    return HUES[h % len(HUES)]
 
 
 def fit_row(words, width):
@@ -163,17 +182,17 @@ def fit_row(words, width):
 
 
 # ---------------------------------------------------------------- hero
-LOOP = 12.0
-T = [0.0, 2.8, 5.6, 8.4]
+STEP_S, FIRST_HOLD, LAST_HOLD = 0.9, 1.4, 3.2     # seconds per merge step, and the pauses at each end
+LOOP = 14.0
 
 
 def pct(s):
-    return f"{s / LOOP * 100:.2f}%"
+    return f"{s / LOOP * 100:.3f}%"
 
 
 def hero(theme):
-    stages = bpe_stages()
-    counts = [sum(len(w) for w in s) for s in stages]
+    steps = bpe_steps()
+    counts = [sum(len(w) for w in s) for _, s in steps]
     c = Card(WIDE, 404, theme,
              f"{EYEBROW}. {HEAD[0]} {HEAD[1]} {ABOUT} A live tokenizer merges the Bahdini sentence "
              f"for “I speak Kurdish” from {counts[0]} tokens to {counts[-1]}.")
@@ -198,85 +217,136 @@ def hero(theme):
     ix, iw = px + 22, pw - 44
     c.glyph("languages", ix, py + 24, 15, "greenT")
     c.eyebrow(ix + 22, py + 36, "Live tokenizer", fill="greenT")
-    c.text(px + pw - 22, py + 36, "Bahdini", size=12, fill="ink3", anchor="end")
+    tw_ = measure("Try it live", 12, 500)
+    c.text(px + pw - 40, py + 36, "Try it live", size=12, weight=500, fill="azureT", anchor="end")
+    c.glyph("arrow-up-right", px + pw - 36, py + 25, 14, "azureT")
     wy, wh = py + 54, 156
     c.add(f'<rect x="{ix}" y="{wy}" width="{iw}" height="{wh}" rx="14" fill="{p["well"] if theme == "light" else "#14151B"}"/>')
 
-    snappy, tn = spring(**SNAPPY)
+    steps = bpe_steps()
+    n = len(steps)
+    global LOOP
+    LOOP = FIRST_HOLD + (n - 1) * STEP_S + LAST_HOLD
+    T = [0.0] + [FIRST_HOLD + (j - 1) * STEP_S for j in range(1, n)]
+    snappy, tn = spring(duration=.42, bounce=.18)        # merges snap together
     smooth, ts = spring(**SMOOTH)
-    inner = iw - 24                                   # keep 12px of well on each side
-    for k, stage in enumerate(stages):
-        rows = [stage[:3], stage[3:]]                 # two lines, as on the portfolio
-        for r, words in enumerate(rows):
-            size, ws, gap, wgap, total = fit_row(words, inner)
-            toks = [(t, wi) for wi, w in enumerate(words) for t in w]
-            xr = ix + iw / 2 + total / 2              # right edge: Kurdish reads right to left
-            assert xr - total >= ix + 12 - .01 and xr <= ix + iw - 12 + .01
-            ty = wy + 30 + r * 58
-            prev = None
-            for i, ((tok, wi), tw) in enumerate(zip(toks, ws)):
-                if prev is not None and wi != prev:
-                    xr -= wgap - gap
-                prev = wi
-                tx = xr - tw
-                hit = tok == TARGET
-                fill = "#FFE4D8" if hit and theme == "light" else ("#3A2016" if hit else p["card"])
-                stroke = p["orange"] if hit else p["rim"]
-                op = "" if k == len(stages) - 1 else ' opacity="0"'
-                c.add(f'<g class="sp s{k}" style="animation-delay:{(r * 6 + i) * .025:.3f}s"{op}>'
-                      f'<rect x="{tx:.1f}" y="{ty}" width="{tw:.1f}" height="42" rx="11" fill="{fill}" stroke="{stroke}"/>')
-                c.text(tx + tw / 2, ty + 28, tok, size=size, weight=600, family="arabic",
-                       fill=p["orangeT"] if hit else p["ink"], anchor="middle")
-                c.add("</g>")
-                xr = tx - gap
+    assert tn < STEP_S - .1
 
-    # merges slider
+    # one font size per row for every step, so tiles never resize as they merge
+    inner = iw - 24
+    first = steps[0][1]
+    row_words = [range(0, 3), range(3, len(first))]
+    sizes = [fit_row([first[i] for i in rw], inner)[0] for rw in row_words]
+
+    def layout(seg):
+        """Tiles for one step: (row, word, start, end, text, x, width, font size)."""
+        tiles = []
+        for r, rw in enumerate(row_words):
+            words = [seg[i] for i in rw]
+            size = sizes[r]
+            pad = 9 if size >= 16 else 7
+            gap, wgap = (5, 12) if size >= 16 else (4, 9)
+            ws = [[max(size * 1.75, measure(t, size, 600, "arabic") + pad * 2) for t in w] for w in words]
+            total = sum(sum(w) for w in ws) + gap * (sum(len(w) for w in ws) - 1) + (wgap - gap) * (len(words) - 1)
+            xr = ix + iw / 2 + total / 2                     # Kurdish reads right to left
+            for wi, (w, wl) in zip(rw, zip(words, ws)):
+                at = 0
+                for tok, tw in zip(w, wl):
+                    tiles.append((r, wi, at, at + len(tok), tok, xr - tw, tw, size))
+                    xr -= tw + gap
+                    at += len(tok)
+                xr -= wgap - gap
+        return tiles
+
+    lays = [layout(seg) for _, seg in steps]
+    for lay in lays:
+        assert min(t[5] for t in lay) >= ix + 12 - .5 and max(t[5] + t[6] for t in lay) <= ix + iw - 12 + .5
+    tile_h = 42
+    css = []
+    uid = 0
+    for j, lay in enumerate(lays):
+        start = T[j]
+        end = T[j + 1] if j + 1 < n else LOOP - .45
+        prev = lays[j - 1] if j else None
+        for (r, wi, s0, e0, tok, tx, tw, size) in lay:
+            ty = wy + 30 + r * 58
+            merged = len(tok) > 1
+            hit = tok == TARGET
+            if merged:
+                hx = HUE_HEX["orange" if hit else hue_of(tok)]
+                fill = mix(hx, p["card"], .86 if theme == "dark" else .88)
+                stroke, ink = hx, (hx if theme == "dark" else mix(hx, "#000000", .3))
+            else:
+                fill, stroke, ink = p["card"], p["rim"], p["ink"]
+            uid += 1
+            cls = f"k{uid}"
+            vis = "" if j == n - 1 else ' opacity="0"'
+            c.add(f'<g class="{cls}"{vis}><rect x="{tx:.1f}" y="{ty + 3}" width="{tw:.1f}" height="{tile_h}" rx="11" fill="{stroke}" opacity=".55"/>'
+                  f'<rect x="{tx:.1f}" y="{ty}" width="{tw:.1f}" height="{tile_h}" rx="11" fill="{fill}" stroke="{stroke}"/>')
+            c.text(tx + tw / 2, ty + 28, tok, size=size, weight=600, family="arabic", fill=ink, anchor="middle")
+            c.add("</g>")
+            # where this tile was a moment ago: the union of the tiles it grew from
+            if prev is None:
+                enter = "opacity:0;transform:translateY(10px)"
+                ease, settle = smooth, ts
+            else:
+                src = [q for q in prev if q[1] == wi and q[2] < e0 and q[3] > s0]
+                left = min(q[5] for q in src)
+                right = max(q[5] + q[6] for q in src)
+                dx, sx = left - tx, (right - left) / tw
+                enter = f"opacity:1;transform:translateX({dx:.1f}px) scaleX({sx:.3f})"
+                ease, settle = snappy, tn
+            frames = []
+            if start > 0:
+                frames.append(f"0%,{pct(start - .001)}{{opacity:0;transform:none}}")
+            frames.append(f"{pct(start)}{{{enter};animation-timing-function:{ease}}}")
+            if j == n - 1:
+                frames.append(f"{pct(min(start + settle, end))},{pct(end)}{{opacity:1;transform:none}}100%{{opacity:0;transform:none}}")
+            else:
+                frames.append(f"{pct(min(start + settle, end - .002))},{pct(end - .001)}{{opacity:1;transform:none}}{pct(end)},100%{{opacity:0;transform:none}}")
+            css.append(f".{cls}{{transform-box:fill-box;transform-origin:0 50%;animation:{cls} {LOOP:.2f}s infinite}}"
+                       f"@keyframes {cls}{{{''.join(frames)}}}")
+
+    # merges slider, counts and gloss
     sy = wy + wh + 30
     c.add(f'<rect x="{ix}" y="{sy - 2}" width="{iw}" height="4" rx="2" fill="{p["rim"]}"/>'
           f'<rect class="fill" x="{ix}" y="{sy - 2}" width="{iw}" height="4" rx="2" fill="{p["azure"]}"/>'
           f'<g class="knob"><circle cx="{ix + iw}" cy="{sy}" r="10" fill="{p["card"] if theme == "light" else "#F5F6F8"}" '
           f'stroke="{p["azure"]}" stroke-width="3"/></g>')
-    for k, n in enumerate(counts):
-        op = "" if k == len(counts) - 1 else ' opacity="0"'
-        c.add(f'<g class="c{k}"{op}>')
-        c.text(ix, sy + 44, f"{n} tokens", size=14, weight=500, family="mono")
-        c.text(ix + iw, sy - 16, f"{STEPS[k]} merges", size=11.5, family="mono", fill="ink3", anchor="end")
+    total_k = steps[-1][0]
+    for j, (k, seg) in enumerate(steps):
+        ntok = sum(len(w) for w in seg)
+        vis = "" if j == n - 1 else ' opacity="0"'
+        c.add(f'<g class="c{j}"{vis}>')
+        c.text(ix, sy + 44, f"{ntok} tokens", size=14, weight=500, family="mono")
+        c.text(ix + iw, sy - 16, f"{k} merge{"" if k == 1 else "s"}", size=11.5, family="mono", fill="ink3", anchor="end")
         c.add("</g>")
+        start = T[j]
+        end = T[j + 1] if j + 1 < n else LOOP
+        if j == 0:
+            cf = f"0%,{pct(end - .001)}{{opacity:1}}{pct(end)},100%{{opacity:0}}"
+        else:
+            cf = f"0%,{pct(start - .001)}{{opacity:0}}{pct(start)},{pct(end - .001)}{{opacity:1}}" + \
+                 (f"{pct(end)},100%{{opacity:0}}" if j < n - 1 else "100%{opacity:1}")
+        css.append(f".c{j}{{animation:c{j} {LOOP:.2f}s infinite}}@keyframes c{j}{{{cf}}}")
     c.text(px + pw - 22, sy + 44, GLOSS, size=12, fill="ink3", anchor="end")
 
-    # motion: one loop, every move on an Apple spring
-    css = [f".rise{{animation:rise {ts * 1.6:.2f}s backwards;animation-timing-function:{spring(duration=.8)[0]}}}"
-           "@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}"
-           f".rule{{transform-box:fill-box;transform-origin:0 50%;animation:rl {spring(duration=1)[1]:.2f}s .15s backwards;"
-           f"animation-timing-function:{spring(duration=1)[0]}}}"
-           "@keyframes rl{from{transform:scaleX(0)}to{transform:scaleX(1)}}"]
-    for k in range(len(stages)):
-        start = T[k]
-        end = T[k + 1] if k + 1 < len(T) else LOOP - .5
-        ease = smooth if k == 0 else snappy
-        settle = ts if k == 0 else tn
-        enter = "opacity:0;transform:translateY(10px)" if k == 0 else "opacity:0;transform:scale(.72)"
-        frames = [f"0%,{pct(start)}{{{enter};animation-timing-function:{ease}}}" if start > 0
-                  else f"0%{{{enter};animation-timing-function:{ease}}}",
-                  f"{pct(start + settle)},{pct(end - .3)}{{opacity:1;transform:none;animation-timing-function:ease-in}}",
-                  f"{pct(end)},100%{{opacity:0;transform:scale(.94)}}"]
-        css.append(f".s{k}{{animation:s{k} {LOOP:.0f}s infinite backwards}}@keyframes s{k}{{{''.join(frames)}}}")
-        if k == 0:
-            cf = f"0%,{pct(end - .2)}{{opacity:1}}{pct(end)},{pct(LOOP - .2)}{{opacity:0}}100%{{opacity:1}}"
-        else:
-            cf = f"0%,{pct(start)}{{opacity:0}}{pct(start + .2)},{pct(end - .2)}{{opacity:1}}{pct(end)},100%{{opacity:0}}"
-        css.append(f".c{k}{{animation:c{k} {LOOP:.0f}s infinite}}@keyframes c{k}{{{cf}}}")
     kn, fl = [], []
-    for k in range(len(STEPS)):
-        frac = STEPS[k] / STEPS[-1]
-        at = pct(T[k] + (tn if k else 0))
-        nxt = pct(T[k + 1]) if k + 1 < len(T) else pct(LOOP - .5)
+    for j, (k, _) in enumerate(steps):
+        frac = k / total_k
+        at = pct(T[j] + (tn if j else 0))
+        nxt = pct(T[j + 1]) if j + 1 < n else pct(LOOP - .45)
         kn.append(f"{at},{nxt}{{transform:translateX({-(1 - frac) * iw:.1f}px);animation-timing-function:{snappy}}}")
         fl.append(f"{at},{nxt}{{transform:scaleX({max(frac, .001):.3f});animation-timing-function:{snappy}}}")
-    css.append(f".knob{{animation:kn {LOOP:.0f}s infinite}}@keyframes kn{{{''.join(kn)}"
+    css.append(f".knob{{animation:kn {LOOP:.2f}s infinite}}@keyframes kn{{{''.join(kn)}"
                f"100%{{transform:translateX({-iw:.1f}px)}}}}"
-               f".fill{{transform-box:fill-box;transform-origin:0 50%;animation:fl {LOOP:.0f}s infinite}}"
+               f".fill{{transform-box:fill-box;transform-origin:0 50%;animation:fl {LOOP:.2f}s infinite}}"
                f"@keyframes fl{{{''.join(fl)}100%{{transform:scaleX(.001)}}}}")
+    css += [f".rise{{animation:rise {ts * 1.6:.2f}s backwards;animation-timing-function:{spring(duration=.8)[0]}}}"
+            "@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}"
+            f".rule{{transform-box:fill-box;transform-origin:0 50%;animation:rl {spring(duration=1)[1]:.2f}s .15s backwards;"
+            f"animation-timing-function:{spring(duration=1)[0]}}}"
+            "@keyframes rl{from{transform:scaleX(0)}to{transform:scaleX(1)}}"]
     c.css += css
     return c
 
