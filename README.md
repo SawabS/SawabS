@@ -49,11 +49,11 @@
 <p>
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-summary-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stats-summary-light.svg"/><img src="assets/stats-summary-light.svg" width="100%" alt="Lifetime contributions, commits, repositories and longest streak"/></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-activity-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stats-activity-light.svg"/><img src="assets/stats-activity-light.svg" width="100%" alt="Weekly contributions over the last 12 months"/></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-languages-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stats-languages-light.svg"/><img src="assets/stats-languages-light.svg" width="49%" alt="Languages across my repositories"/></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-weekdays-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stats-weekdays-light.svg"/><img src="assets/stats-weekdays-light.svg" width="49%" alt="Contributions by weekday"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-languages-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stats-languages-light.svg"/><img src="assets/stats-languages-light.svg" width="49%" alt="Languages I write"/></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-weekdays-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stats-weekdays-light.svg"/><img src="assets/stats-weekdays-light.svg" width="49%" alt="Weekly rhythm: contributions by weekday"/></picture>
 </p>
 
 <p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg"/><img src="assets/stack-light.svg" width="100%" alt="Tools I use: Python, TypeScript, JavaScript, C and C++, Hugging Face, Claude, OpenAI, NVIDIA NIM, MCP, BERTopic, React, Next.js, Tailwind CSS, FastAPI, Node.js, NestJS, Neo4j, Linux, GitHub Actions, Playwright, Vercel, Fly.io"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"/><source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg"/><img src="assets/stack-light.svg" width="100%" alt="Tech stack: Python, TypeScript, JavaScript, C++, Bash; React, Next.js, Vite, Tailwind, D3; FastAPI, Node.js, NestJS; PyTorch, Hugging Face, OpenAI, NVIDIA; Claude Code, MCP; Neo4j, PostgreSQL, SQLite; Docker, GitHub Actions, Linux, Vercel, Fly.io; Playwright, pytest, Vitest; Obsidian, Figma, LaTeX"/></picture>
 </p>
 
 <details>
@@ -81,4 +81,4 @@ I'm **Sawab Sarkavri**, an AI engineer in Erbil. I'm an AI research engineer at 
 
 </details>
 
-<sub>Cards are drawn by <code>scripts/</code>; stats refresh every 6 hours. Icons: Lucide (ISC) and Simple Icons (CC0). Motion runs on Apple-style springs and stops when your system asks for reduced motion.</sub>
+<sub>Cards are drawn by <code>scripts/</code>; stats refresh every 6 hours. Logos and their licences are listed in <code>scripts/LOGOS.md</code>. Motion runs on Apple-style springs and stops when your system asks for reduced motion.</sub>

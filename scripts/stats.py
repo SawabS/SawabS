@@ -219,33 +219,31 @@ def activity_card(s):
 def languages_card(s):
     langs = s["langs"]
     total = sum(v[0] for _, v in langs) or 1
-    top = langs[:5]
+    top = langs[:6]
     rest = total - sum(v[0] for _, v in top)
 
     def build(theme):
-        c = Card(HALF, 232, theme, "Languages across my repositories: " +
-                 ", ".join(f"{n} {v[0] / total:.0%}" for n, v in top))
+        c = Card(HALF, 300, theme, "Languages I write: " +
+                 ", ".join(f"{n} {v[0] / total:.1%}" for n, v in top))
         p = c.p
-        cols = [p["azure"], p["green"], p["orange"], p["amber"], "#9D7BFF", p["ink3"]]
+        cols = [p["azure"], p["green"], p["orange"], p["amber"], "#9D7BFF", "#2CB0A1", p["ink3"]]
         c.frame()
         c.glyph("code-xml", 26, 35, 15, "ink3")
-        c.eyebrow(48, 46, "Languages in my repos")
+        c.eyebrow(48, 46, "Languages I write")
         segs = [(n, v[0]) for n, v in top] + ([("Other", rest)] if rest > 0 else [])
         x, bw, gap = 26.0, HALF - 52, 3
         usable = bw - gap * (len(segs) - 1)
         for i, (name, size) in enumerate(segs):
-            w = max(2, usable * size / total)
-            c.add(f'<g class="sp rv" style="--i:{i}"><rect x="{x:.1f}" y="66" width="{w:.1f}" height="10" rx="5" fill="{cols[i]}"/></g>')
+            w = max(3, usable * size / total)
+            c.add(f'<g class="sp rv" style="--i:{i}"><rect x="{x:.1f}" y="68" width="{w:.1f}" height="12" rx="6" fill="{cols[i]}"/></g>')
             x += w + gap
         for i, (name, size) in enumerate(segs):
-            ly = 112 + i * 21
-            if ly > 214:
-                break
-            c.add(f'<rect x="26" y="{ly - 9}" width="9" height="9" rx="2.5" fill="{cols[i]}"/>')
-            c.text(44, ly, name, size=13.5, weight=500)
-            c.text(HALF - 26, ly, f"{size / total:.0%}", size=12.5, family="mono", fill="ink3", anchor="end")
+            ly = 120 + i * 26
+            c.add(f'<circle cx="31" cy="{ly - 4.5}" r="5" fill="{cols[i]}"/>')
+            c.text(46, ly, name, size=14, weight=500)
+            c.text(HALF - 26, ly, f"{size / total:.1%}", size=13, family="mono", fill="ink3", anchor="end")
         if not top:
-            c.text(26, 120, "No language data yet.", size=13.5, fill="ink3")
+            c.text(26, 130, "No language data yet.", size=13.5, fill="ink3")
         reveal(c)
         return c
     return build
@@ -260,22 +258,27 @@ def weekday_card(s):
     bi = order.index(wd.index(max(wd))) if max(wd) else None
 
     def build(theme):
-        c = Card(HALF, 232, theme, "Contributions by weekday" + (f", busiest on {full[bi]}" if bi is not None else ""))
+        c = Card(HALF, 300, theme, "Weekly rhythm: " + ", ".join(f"{labels[i]} {wd[k]}" for i, k in enumerate(order)) +
+                 (f"; busiest on {full[bi]}" if bi is not None else ""))
         p = c.p
         c.frame()
         c.glyph("clock-3", 26, 35, 15, "ink3")
-        c.eyebrow(48, 46, "When I ship")
-        if bi is not None:
-            c.text(HALF - 26, 46, f"Busiest: {full[bi]}", size=12, fill="ink3", anchor="end")
-        base, top_h = 186, 110
+        c.eyebrow(48, 46, "Weekly rhythm")
+        c.text(HALF - 26, 46, "All time", size=12, fill="ink3", anchor="end")
+        base, top_h = 254, 150
         slot = (HALF - 52) / 7
         for i, k in enumerate(order):
             h = max(4, top_h * wd[k] / peak)
-            x = 26 + i * slot + slot * .18
-            col = p["azure"] if i == bi else (p["rim"] if theme == "dark" else "#E2DCD0")
-            c.add(f'<g class="bar" style="--i:{i}"><rect x="{x:.1f}" y="{base - h:.1f}" width="{slot * .64:.1f}" height="{h:.1f}" rx="7" fill="{col}"/></g>')
-            c.text(x + slot * .32, base + 22, labels[i], size=11, family="mono",
-                   fill="ink" if i == bi else "ink3", anchor="middle")
+            x = 26 + i * slot + slot * .14
+            bw = slot * .72
+            busy = i == bi
+            col = p["orange"] if busy else (p["azure"] if theme == "dark" else "#4D8DFF")
+            op = 1 if busy else .78
+            c.add(f'<g class="bar" style="--i:{i}"><rect x="{x:.1f}" y="{base - h:.1f}" width="{bw:.1f}" height="{h:.1f}" '
+                  f'rx="7" fill="{col}" opacity="{op}"/></g>')
+            c.text(x + bw / 2, base - h - 8, short(wd[k]), size=12, weight=600, fill="ink" if busy else "ink2", anchor="middle")
+            c.text(x + bw / 2, base + 22, labels[i], size=11.5, family="mono",
+                   fill="ink" if busy else "ink3", anchor="middle")
         e, t = spring(duration=.7, bounce=.15)
         c.css.append(".bar{transform-box:fill-box;transform-origin:50% 100%;"
                      f"animation:gr {t:.2f}s backwards;animation-timing-function:{e};animation-delay:calc(var(--i) * 50ms + 100ms)}}"
@@ -295,7 +298,7 @@ def placeholder(name, w, h, title):
 
 
 CARDS = [("stats-summary", WIDE, 192, "On GitHub"), ("stats-activity", WIDE, 236, "Last 12 months"),
-         ("stats-languages", HALF, 232, "Languages in my repos"), ("stats-weekdays", HALF, 232, "When I ship")]
+         ("stats-languages", HALF, 300, "Languages I write"), ("stats-weekdays", HALF, 300, "Weekly rhythm")]
 
 
 def main():

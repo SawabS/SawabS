@@ -131,6 +131,8 @@ def _face(family, weight, chars):
 
 ICONS = json.load(open(os.path.join(HERE, "icons.json")))        # Simple Icons, CC0
 LUCIDE = json.load(open(os.path.join(HERE, "lucide.json")))      # Lucide, ISC (LICENSE-lucide.txt)
+# Official logos and favicons, per theme (see LOGOS.md for sources and licences)
+LOGOS = json.load(open(os.path.join(HERE, "logos.json")))
 
 
 def mix(a, b, t):
@@ -192,6 +194,11 @@ class Card:
         k = size / 24
         self.add(f'<g transform="translate({x:.1f} {y:.1f}) scale({k:.4f})" fill="none" stroke="{self.color(color)}" '
                  f'stroke-width="{width / k * k:.2f}" stroke-linecap="round" stroke-linejoin="round">{LUCIDE[name]}</g>')
+
+    def logo(self, key, x, y, size):
+        """An official logo or favicon tile, embedded so the README makes no outside calls."""
+        b64 = base64.b64encode(LOGOS[key][self.theme].encode()).decode()
+        self.add(f'<image x="{x:.1f}" y="{y:.1f}" width="{size}" height="{size}" href="data:image/svg+xml;base64,{b64}"/>')
 
     def tile(self, x, y, size, accent, name=None, brand=None, radius=None):
         """The engine's pictogram tile: a soft tinted square holding one icon."""
