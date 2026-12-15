@@ -118,7 +118,8 @@ def _face(family, weight, chars):
     opts.layout_features = ["*"]
     opts.name_IDs = []
     opts.notdef_outline = True
-    f = TTFont(os.path.join(HERE, "fonts", FILES[(family, weight)] + ".ttf"))
+    # recalcTimestamp=False keeps builds byte-identical, so refreshes don't rewrite cards
+    f = TTFont(os.path.join(HERE, "fonts", FILES[(family, weight)] + ".ttf"), recalcTimestamp=False)
     s = subset.Subsetter(opts)
     s.populate(text="".join(sorted(chars)) + " ")
     s.subset(f)
