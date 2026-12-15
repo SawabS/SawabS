@@ -120,9 +120,11 @@ def summarise(data):
 
 # ---------------------------------------------------------------- cards
 def summary_card(s):
-    tiles = [("Contributions", short(s["total"])), ("Commits", short(s["commits"])),
-             ("Pull requests", short(s["prs"])), ("Code reviews", short(s["reviews"])),
-             ("Repositories", short(s["repos"])), ("Longest streak", f"{s['streak']} days")]
+    # optional metrics show only when they are above zero; six tiles at most
+    optional = [("Pull requests", s["prs"]), ("Code reviews", s["reviews"]), ("Stars earned", s["stars"])]
+    picked = [(k, short(v)) for k, v in optional if v][:2]
+    tiles = ([("Contributions", short(s["total"])), ("Commits", short(s["commits"]))] + picked +
+             [("Repositories", short(s["repos"])), ("Longest streak", f"{s['streak']} days")])
 
     def build(theme):
         c = Card(WIDE, 128, theme, "Since " + s["since"] + ": " +
