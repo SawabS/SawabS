@@ -39,5 +39,5 @@ jobs:
           git add assets
           git diff --cached --quiet && exit 0
           git commit -m "Refresh profile cards"
-          git pull --rebase origin main
+          git pull --rebase -X theirs origin main   # on a race, keep this run's freshly drawn cards
           git push
