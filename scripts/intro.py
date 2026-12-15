@@ -1,272 +1,402 @@
 #!/usr/bin/env python3
-"""Render the static cards: hero, projects, links and tech stack.
+"""Render the static cards: hero, featured project, projects, path, links, stack.
 
 Edit the data below and run `python3 scripts/intro.py`. No token needed.
 """
-import math
-import random
+from kit import (HALF, SMOOTH, SNAPPY, THIRD, WIDE, Card, both, measure, spring, wrap)
 
-from kit import ACCENTS, HALF, THIRD, WIDE, Card, both, measure, wrap
+EYEBROW = "Sawab Sarkavri · AI engineer · Erbil"
+HEAD = ("I teach machines", "to read Kurdish.")
+ABOUT = ("AI research engineer at Newroz Telecom and MSc AI student. I build agentic "
+         "systems and enterprise AI, and I help language models work for Kurdish.")
+FACTS = [("MSc AI, GPA 4.00", "green"), ("1,000-item Kurdish LLM benchmark", "outline")]
 
-NAME = "Sawab Sarkavri"
-TAGLINE = "I teach machines to read Kurdish."
-ABOUT = ("AI research engineer at Newroz Telecom and MSc AI student in Erbil. "
-         "I build agentic systems, enterprise AI, and tokenizers for a language "
-         "most models skipped.")
-PLACE = "Erbil, Kurdistan Region of Iraq"
-
-# The hero animation: byte-pair encoding merging a Kurmanji sentence.
-SENTENCE = "Ez kurdî dixwînim"
-GLOSS = "Kurmanji for “I read Kurdish”"
-STAGES = [
-    [["E", "z"], ["k", "u", "r", "d", "î"], ["d", "i", "x", "w", "î", "n", "i", "m"]],
-    [["Ez"], ["ku", "r", "dî"], ["di", "x", "wî", "nim"]],
-    [["Ez"], ["kurdî"], ["dix", "wînim"]],
-]
+# The live tokenizer from the portfolio: BPE trained on a small Bahdini corpus,
+# shown after 0, 4, 7 and 15 merges (see tokenizer.js in SawabS/portfolio).
+CORPUS = ["ئەز ب کوردی دئاخڤم", "تو ب کوردی دئاخڤی", "ئەم ب کوردی دخوینین",
+          "ئەز کوردی دخوینم", "ئەو ب کوردی دنڤیسیت", "زمانێ مە کوردی یە"]
+SHOW, TARGET, GLOSS = "ئەز ب کوردی دئاخڤم", "کوردی", "“I speak Kurdish”, in Bahdini"
+STEPS = [0, 4, 7, 15]
 
 FEATURED = dict(
-    slug="atlas", title="AI Engineering Atlas",
-    desc=("An interactive knowledge base of 264 AI engineering concepts in nine "
-          "chapters, from Python and LLMs to retrieval, agents, evals, security "
-          "and deployment, drawn as a graph you can walk."),
-    stack="TypeScript, React 19, GitHub Pages", where="sawabs.github.io/ai-engineering-atlas")
+    title=("AI Engineering Atlas. ", "264 concepts."),
+    desc=("An interactive knowledge base of AI engineering in nine chapters, from "
+          "Python and LLMs to agents, evals and deployment."),
+    chips=["TypeScript", "React 19", "GitHub Pages"],
+    ways=[("Graph", "Cypher-style queries"), ("Table", "Sort and filter"), ("Read", "One chapter a page")])
 
 PROJECTS = [
-    dict(slug="blueprint", title="AI Engineering Blueprint",
-         desc=("A course that grows one API call into a production AI system: "
-               "19 lessons and 35 interactives, including a Sorani tokenizer."),
-         stack="HTML, KaTeX, Playwright"),
-    dict(slug="kdx", title="Kurdish Data Explorer",
-         desc=("A research workspace for Sorani text: BERTopic over 100,000 "
-               "documents, embedding comparison and grounded Q&A."),
-         stack="FastAPI, React, BERTopic"),
-    dict(slug="mcp-index", title="MCP Index",
-         desc=("A source-first knowledge base for the Model Context Protocol, "
-               "with 19,638 registry servers and a chat that cites exact commits."),
-         stack="Next.js, RAG, Obsidian"),
-    dict(slug="noor", title="Noor UI",
-         desc=("A monochrome React design system for AI products in English, "
-               "Kurdish and Arabic, with full right-to-left support."),
-         stack="React, TypeScript, WCAG 2.2 AA"),
-    dict(slug="halo", title="Halo",
-         desc=("A design skill for AI agents: calm, glossy, bilingual interfaces "
-               "in English and Kurdish, with quiet motion and vector PDF."),
-         stack="Agent skill, MIT licence"),
-    dict(slug="tablet", title="Gotop tablet driver",
-         desc=("Full-area, pressure-sensitive Linux support for VINSA, 10moons "
-               "and other Gotop 08f2:6811 tablets, with no kernel module."),
-         stack="C, libusb, uinput"),
-    dict(slug="aro", title="ARO Publication Guide",
-         desc=("A source-linked companion for publishing in Koya University's "
-               "journal, from manuscript to DOI, with a 139-node knowledge graph."),
-         stack="Static site, knowledge graph"),
-    dict(slug="hitex", title="HITEX 26 Explorer",
-         desc=("An independent planner for a conference in Erbil: a to-scale "
-               "schedule, a live Now marker and speaker search."),
-         stack="Next.js 16, Tailwind CSS 4, Recharts"),
+    dict(slug="blueprint", tag="Course", dot="azure", title="AI Engineering Blueprint",
+         desc="Grows one API call into a production AI system: 19 lessons and 35 interactives, including a Sorani tokenizer.",
+         chips=["HTML", "KaTeX", "Playwright"]),
+    dict(slug="kdx", tag="Language AI", dot="green", title="Kurdish Data Explorer",
+         desc="A research workspace for Sorani text: topic models over 100,000 documents, embedding comparison and grounded Q&A.",
+         chips=["FastAPI", "React", "BERTopic"]),
+    dict(slug="mcp-index", tag="Systems", dot="orange", title="MCP Index",
+         desc="A source-first knowledge base for the Model Context Protocol, with 19,638 registry servers and a chat that cites commits.",
+         chips=["Next.js", "RAG", "Obsidian"]),
+    dict(slug="noor", tag="Interfaces", dot="amber", title="Noor UI",
+         desc="A monochrome React design system for AI products in English, Kurdish and Arabic, right to left included.",
+         chips=["React", "TypeScript", "WCAG 2.2 AA"]),
+    dict(slug="halo", tag="Interfaces", dot="amber", title="Halo",
+         desc="A design skill for AI agents that builds calm, bilingual interfaces with quiet motion and vector PDF.",
+         chips=["Agent skill", "MIT licence"]),
+    dict(slug="tablet", tag="Systems", dot="orange", title="Gotop tablet driver",
+         desc="Full-area, pressure-sensitive Linux support for VINSA, 10moons and other Gotop 08f2:6811 tablets.",
+         chips=["C", "libusb", "uinput"]),
+    dict(slug="aro", tag="Research tools", dot="green", title="ARO Publication Guide",
+         desc="A source-linked companion for publishing in Koya University's journal, from manuscript to DOI.",
+         chips=["Knowledge graph", "Static site"]),
+    dict(slug="hitex", tag="Data UI", dot="azure", title="HITEX 26 Explorer",
+         desc="An independent planner for a conference in Erbil: a to-scale schedule, a live Now marker and speaker search.",
+         chips=["Next.js 16", "Tailwind CSS 4", "Recharts"]),
+]
+
+PATH = [
+    dict(title="Electrical engineering", sub="BSc, Salahaddin University", when="2021 to 2025"),
+    dict(title="LTE support engineer", sub="Newroz Telecom, network operations", when="2025 to 2026"),
+    dict(title="MSc in AI", sub="American University of Kurdistan, GPA 4.00", when="2025 to 2027"),
+    dict(title="AI research engineer", sub="Newroz Telecom, founding member of the AI team", when="2026 to now"),
+    dict(title="Tokenizing Kurdish", sub="MSc research: making language models cheaper and better at Kurdish",
+         when="Now", current=True),
 ]
 
 LINKS = [
-    dict(slug="portfolio", title="Portfolio", sub="sawabs.github.io/portfolio"),
-    dict(slug="linkedin", title="LinkedIn", sub="in/sawabsarkavri22"),
-    dict(slug="email", title="Email", sub="sawabsarkavri@proton.me"),
+    dict(slug="portfolio", label="Visit my portfolio", primary=True),
+    dict(slug="linkedin", label="Connect on LinkedIn"),
+    dict(slug="email", label="Email me"),
 ]
 
-# (group, [(label, simple-icons slug or None)])
 STACK = [
-    ("Languages", [("Python", "python"), ("TypeScript", "typescript"),
-                   ("JavaScript", "javascript"), ("C / C++", "cplusplus")]),
-    ("AI and NLP", [("Hugging Face", "huggingface"), ("Claude", "claude"),
-                    ("OpenAI", None), ("NVIDIA NIM", "nvidia"),
-                    ("MCP", "modelcontextprotocol"), ("BERTopic", None)]),
+    ("Languages", [("Python", "python"), ("TypeScript", "typescript"), ("JavaScript", "javascript"),
+                   ("C and C++", "cplusplus")]),
+    ("AI and NLP", [("Hugging Face", "huggingface"), ("Claude", "claude"), ("OpenAI", None),
+                    ("NVIDIA NIM", "nvidia"), ("MCP", "modelcontextprotocol"), ("BERTopic", None)]),
     ("Web", [("React", "react"), ("Next.js", "nextdotjs"), ("Tailwind CSS", "tailwindcss"),
              ("FastAPI", "fastapi"), ("Node.js", "nodedotjs"), ("NestJS", "nestjs")]),
     ("Data and ops", [("Neo4j", "neo4j"), ("Linux", "linux"), ("GitHub Actions", "githubactions"),
                       ("Playwright", None), ("Vercel", "vercel"), ("Fly.io", "flydotio")]),
 ]
 
-# icons that read badly in one theme get the ink colour instead
-MONO = {"nextdotjs", "vercel", "linux", "claude", "modelcontextprotocol", "flydotio"}
+
+# ---------------------------------------------------------------- BPE
+def _apply(syms, a, b):
+    out, i = [], 0
+    while i < len(syms):
+        if i < len(syms) - 1 and syms[i] == a and syms[i + 1] == b:
+            out.append(a + b)
+            i += 2
+        else:
+            out.append(syms[i])
+            i += 1
+    return out
+
+
+def bpe_stages():
+    freq = {}
+    for line in CORPUS:
+        for w in line.split():
+            freq[w] = freq.get(w, 0) + 1
+    words = [[list(w), f] for w, f in freq.items()]
+    merges = []
+    while len(merges) < max(STEPS):
+        counts = {}
+        for syms, f in words:
+            for i in range(len(syms) - 1):
+                counts[(syms[i], syms[i + 1])] = counts.get((syms[i], syms[i + 1]), 0) + f
+        if not counts:
+            break
+        best = max(counts.items(), key=lambda kv: kv[1])[0]   # first seen wins ties
+        merges.append(best)
+        for w in words:
+            w[0] = _apply(w[0], *best)
+    stages = []
+    for k in STEPS:
+        seg = []
+        for w in SHOW.split():
+            syms = list(w)
+            for m in merges[:k]:
+                syms = _apply(syms, *m)
+            seg.append(syms)
+        stages.append(seg)
+    return stages
 
 
 # ---------------------------------------------------------------- hero
-def tile_row(c, stage, x0, y, size, cls, start_opacity, pad=8):
-    p = c.p
-    gap, word_gap = (3, 10) if pad < 8 else (4, 12)
-    x, i = x0, 0
-    out = [f'<g class="{cls}" opacity="{start_opacity}">']
-    c.parts, saved = [], c.parts
-    for w, word in enumerate(stage):
-        if w:
-            x += word_gap - gap
-        for tok in word:
-            tw = measure(tok, size, 600) + pad * 2
-            col = p[ACCENTS[i % 3]]
-            c.add(f'<rect x="{x:.1f}" y="{y}" width="{tw:.1f}" height="36" rx="6" '
-                  f'fill="{col}" fill-opacity=".16" stroke="{col}" stroke-opacity=".6"/>')
-            c.text(x + tw / 2, y + 24, tok, size=size, weight=600, anchor="middle")
-            x += tw + gap
-            i += 1
-    inner = "".join(c.parts)
-    c.parts = saved
-    c.add("".join(out) + inner + "</g>")
-    return x - gap - x0
+LOOP = 12.0
+T = [0.0, 2.8, 5.6, 8.4]
+
+
+def pct(s):
+    return f"{s / LOOP * 100:.2f}%"
 
 
 def hero(theme):
-    c = Card(WIDE, 290, theme,
-             f"{NAME}. {TAGLINE} {ABOUT} An animation shows byte-pair encoding "
-             f"merging the Kurmanji sentence {SENTENCE} from 15 tokens to 4.")
-    c.text(36, 84, NAME, size=42, weight=700)
-    c.text(36, 122, TAGLINE, size=21, weight=500)
-    for k, line in enumerate(wrap(ABOUT, 370, 14.5)):
-        c.text(36, 160 + k * 23, line, size=14.5, fill="muted")
-    c.text(36, 256, PLACE, size=13, weight=500, fill="muted")
+    stages = bpe_stages()
+    counts = [sum(len(w) for w in s) for s in stages]
+    c = Card(WIDE, 404, theme,
+             f"{EYEBROW}. {HEAD[0]} {HEAD[1]} {ABOUT} A live tokenizer merges the Bahdini sentence "
+             f"for “I speak Kurdish” from {counts[0]} tokens to {counts[-1]}.")
+    p = c.p
+    c.frame()
+    x = 40
+    c.add('<g class="rise">')
+    c.eyebrow(x, 60, EYEBROW)
+    c.text(x, 124, HEAD[0], size=50, weight=600)
+    c.text(x, 180, HEAD[1], size=50, weight=600, fill="ink3")
+    for k, line in enumerate(wrap(ABOUT, 372, 15.5)):
+        c.text(x, 224 + k * 24, line, size=15.5, fill="ink2")
+    c.add("</g>")
+    c.rule(x, 314, 372, cls="rule")
+    fx = x
+    for label, kind in FACTS:
+        fx += c.chip(fx, 338, label, kind=kind) + 8
 
     # tokenizer panel
-    px, py, pw, ph = 428, 28, 384, 234
-    c.add(f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="10" fill="{c.p["faint"]}"/>')
-    x0 = px + 22
-    c.text(x0, py + 34, SENTENCE, size=16, weight=600)
-    c.text(x0, py + 54, GLOSS, size=12.5, fill="muted")
-    widths = [tile_row(c, s, x0, py + 76, 16, f"s{k}", 1 if k == 2 else 0, pad=5 if k == 0 else 9)
-              for k, s in enumerate(STAGES)]
-    assert max(widths) <= pw - 44, widths
-    counts = [sum(len(w) for w in s) for s in STAGES]
+    px, py, pw, ph = 452, 32, 356, 340
+    c.add(f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="20" fill="{p["card2"]}" stroke="{p["rim"]}"/>')
+    ix, iw = px + 22, pw - 44
+    c.eyebrow(ix, py + 36, "Live tokenizer", fill="greenT")
+    c.text(px + pw - 22, py + 36, "Bahdini", size=12, fill="ink3", anchor="end")
+    wy, wh = py + 54, 156
+    c.add(f'<rect x="{ix}" y="{wy}" width="{iw}" height="{wh}" rx="14" fill="{p["well"] if theme == "light" else "#14151B"}"/>')
+
+    snappy, tn = spring(**SNAPPY)
+    smooth, ts = spring(**SMOOTH)
+    for k, stage in enumerate(stages):
+        rows = [stage[:3], stage[3:]]           # two lines, as on the portfolio
+        for r, words in enumerate(rows):
+            toks = [(t, wi) for wi, w in enumerate(words) for t in w]
+            ws = [measure(t, 17, 600, "arabic") + 22 for t, _ in toks]
+            gap, wgap = 6, 14
+            total = sum(ws) + gap * (len(ws) - 1) + (wgap - gap) * (len(words) - 1)
+            xr = ix + iw / 2 + total / 2                 # right edge: Kurdish reads right to left
+            ty = wy + 34 + r * 58
+            prev = None
+            for i, ((tok, wi), tw) in enumerate(zip(toks, ws)):
+                if prev is not None and wi != prev:
+                    xr -= wgap - gap
+                prev = wi
+                tx = xr - tw
+                hit = tok == TARGET
+                fill = "#FFE4D8" if hit and theme == "light" else ("#3A2016" if hit else p["card"])
+                stroke = p["orange"] if hit else p["rim"]
+                op = "" if k == len(stages) - 1 else ' opacity="0"'
+                c.add(f'<g class="sp s{k}" style="animation-delay:{(r * 6 + i) * .025:.3f}s"{op}>'
+                      f'<rect x="{tx:.1f}" y="{ty}" width="{tw:.1f}" height="42" rx="11" fill="{fill}" stroke="{stroke}"/>')
+                c.text(tx + tw / 2, ty + 28, tok, size=17, weight=600, family="arabic",
+                       fill=p["orangeT"] if hit else p["ink"], anchor="middle")
+                c.add("</g>")
+                xr = tx - gap
+
+    # merges slider
+    sy = wy + wh + 30
+    c.add(f'<rect x="{ix}" y="{sy - 2}" width="{iw}" height="4" rx="2" fill="{p["rim"]}"/>'
+          f'<rect class="fill" x="{ix}" y="{sy - 2}" width="{iw}" height="4" rx="2" fill="{p["azure"]}"/>'
+          f'<g class="knob"><circle cx="{ix + iw}" cy="{sy}" r="10" fill="{p["card"] if theme == "light" else "#F5F6F8"}" '
+          f'stroke="{p["azure"]}" stroke-width="3"/></g>')
     for k, n in enumerate(counts):
-        c.add(f'<g class="s{k}" opacity="{1 if k == 2 else 0}">')
-        c.text(x0, py + 160, f"{n} tokens", size=30, weight=700)
+        op = "" if k == len(counts) - 1 else ' opacity="0"'
+        c.add(f'<g class="c{k}"{op}>')
+        c.text(ix, sy + 44, f"{n} tokens", size=14, weight=500, family="mono")
+        c.text(ix + iw, sy - 16, f"{STEPS[k]} merges", size=11.5, family="mono", fill="ink3", anchor="end")
         c.add("</g>")
-    c.text(x0, py + 188, "Byte-pair encoding merges the most frequent pairs.", size=12.5, fill="muted")
-    c.text(x0, py + 207, "Fewer tokens make Kurdish cheaper and faster to run.", size=12.5, fill="muted")
-    c.css.append(
-        ".s0{animation:a0 12s infinite}.s1{animation:a1 12s infinite}.s2{animation:a2 12s infinite}"
-        "@keyframes a0{0%,24%{opacity:1}30%,96%{opacity:0}100%{opacity:1}}"
-        "@keyframes a1{0%,26%{opacity:0}32%,56%{opacity:1}62%,100%{opacity:0}}"
-        "@keyframes a2{0%,58%{opacity:0}64%,94%{opacity:1}100%{opacity:0}}")
+    c.text(px + pw - 22, sy + 44, GLOSS, size=12, fill="ink3", anchor="end")
+
+    # motion: one loop, every move on an Apple spring
+    css = [f".rise{{animation:rise {ts * 1.6:.2f}s backwards;animation-timing-function:{spring(duration=.8)[0]}}}"
+           "@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}"
+           f".rule{{transform-box:fill-box;transform-origin:0 50%;animation:rl {spring(duration=1)[1]:.2f}s .15s backwards;"
+           f"animation-timing-function:{spring(duration=1)[0]}}}"
+           "@keyframes rl{from{transform:scaleX(0)}to{transform:scaleX(1)}}"]
+    for k in range(len(stages)):
+        start = T[k]
+        end = T[k + 1] if k + 1 < len(T) else LOOP - .5
+        ease = smooth if k == 0 else snappy
+        settle = ts if k == 0 else tn
+        enter = "opacity:0;transform:translateY(10px)" if k == 0 else "opacity:0;transform:scale(.72)"
+        frames = []
+        if start > 0:
+            frames.append(f"0%,{pct(start)}{{{enter};animation-timing-function:{ease}}}")
+        else:
+            frames.append(f"0%{{{enter};animation-timing-function:{ease}}}")
+        frames.append(f"{pct(start + settle)},{pct(end - .3)}{{opacity:1;transform:none;animation-timing-function:ease-in}}")
+        frames.append(f"{pct(end)},100%{{opacity:0;transform:scale(.94)}}")
+        css.append(f".s{k}{{animation:s{k} {LOOP:.0f}s infinite backwards}}@keyframes s{k}{{{''.join(frames)}}}")
+        if k == 0:
+            cf = f"0%,{pct(end - .2)}{{opacity:1}}{pct(end)},{pct(LOOP - .2)}{{opacity:0}}100%{{opacity:1}}"
+        else:
+            cf = f"0%,{pct(start)}{{opacity:0}}{pct(start + .2)},{pct(end - .2)}{{opacity:1}}{pct(end)},100%{{opacity:0}}"
+        css.append(f".c{k}{{animation:c{k} {LOOP:.0f}s infinite}}@keyframes c{k}{{{cf}}}")
+    # knob and fill glide between merge counts on a snappy spring
+    kn, fl = [], []
+    for k in range(len(STEPS)):
+        frac = STEPS[k] / STEPS[-1]
+        dx = -(1 - frac) * iw
+        at = pct(T[k] + (tn if k else 0))
+        nxt = pct(T[k + 1]) if k + 1 < len(T) else pct(LOOP - .5)
+        kn.append(f"{at},{nxt}{{transform:translateX({dx:.1f}px);animation-timing-function:{snappy}}}")
+        fl.append(f"{at},{nxt}{{transform:scaleX({max(frac, .001):.3f});animation-timing-function:{snappy}}}")
+    css.append(f".knob{{animation:kn {LOOP:.0f}s infinite}}@keyframes kn{{{''.join(kn)}"
+               f"100%{{transform:translateX({-iw:.1f}px)}}}}"
+               f".fill{{transform-box:fill-box;transform-origin:0 50%;animation:fl {LOOP:.0f}s infinite}}"
+               f"@keyframes fl{{{''.join(fl)}100%{{transform:scaleX(.001)}}}}")
+    c.css += css
     return c
 
 
-# ---------------------------------------------------------------- projects
-def graph_motif(c, x0, y0, w, h):
-    """The atlas as a graph: nine chapters around a hub, each with its concepts."""
-    rnd = random.Random(264)
-    cx, cy = x0 + w / 2, y0 + h / 2
-    chapters, leaves = [], []
-    for k in range(9):
-        a = k / 9 * math.tau - math.pi / 2
-        px, py = cx + math.cos(a) * w * 0.27, cy + math.sin(a) * h * 0.30
-        chapters.append((px, py, k))
-        for j in range(rnd.randint(2, 4)):
-            b = a + (j - 1.5) * 0.32 + rnd.uniform(-.08, .08)
-            r = rnd.uniform(0.40, 0.47)
-            leaves.append((px, py, cx + math.cos(b) * w * r, cy + math.sin(b) * h * r * 1.05, k))
-    line = c.p["line"]
-    for i, (px, py, _) in enumerate(chapters):
-        nx, ny, _ = chapters[(i + 1) % 9]
-        c.add(f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{px:.1f}" y2="{py:.1f}" stroke="{line}" stroke-width="1.4"/>')
-        c.add(f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{nx:.1f}" y2="{ny:.1f}" stroke="{line}" stroke-width="1" stroke-dasharray="2 3"/>')
-    for px, py, lx, ly, _ in leaves:
-        c.add(f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{lx:.1f}" y2="{ly:.1f}" stroke="{line}" stroke-width="1"/>')
-    for _, _, lx, ly, k in leaves:
-        col = c.p[ACCENTS[k % 3]]
-        c.add(f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="3" fill="{col}" fill-opacity=".75"/>')
-    for px, py, k in chapters:
-        col = c.p[ACCENTS[k % 3]]
-        c.add(f'<rect x="{px - 6:.1f}" y="{py - 6:.1f}" width="12" height="12" rx="3" fill="{col}"/>')
-    c.add(f'<rect x="{cx - 9:.1f}" y="{cy - 9:.1f}" width="18" height="18" rx="4" '
-          f'fill="{c.p["bg"]}" stroke="{c.p["ink"]}" stroke-width="1.6"/>')
+# ---------------------------------------------------------------- featured
+def step_tile(c, x, y, w, n, title, sub, current=False, right=None):
+    """The engine wizard's numbered step tile."""
+    p = c.p
+    rim = p["azure"] if current else p["rim"]
+    c.add(f'<rect x="{x}" y="{y}" width="{w}" height="58" rx="16" fill="{p["card"]}" stroke="{rim}"/>')
+    if current:
+        c.add(f'<g class="sp breathe"><circle cx="{x + 29}" cy="{y + 29}" r="15" fill="{p["azure"]}" opacity=".25"/></g>')
+        c.add(f'<circle cx="{x + 29}" cy="{y + 29}" r="14" fill="{p["azure"]}"/>')
+        c.text(x + 29, y + 33.5, str(n), size=12.5, weight=500, family="mono", fill="#FFFFFF", anchor="middle")
+    else:
+        c.add(f'<circle cx="{x + 29}" cy="{y + 29}" r="14" fill="none" stroke="{p["rim"]}"/>')
+        c.text(x + 29, y + 33.5, str(n), size=12.5, weight=500, family="mono", fill="ink3", anchor="middle")
+    c.text(x + 54, y + 25, title, size=14.5, weight=600)
+    c.text(x + 54, y + 44, sub, size=12.5, fill="ink3")
+    if right:
+        right(x + w - 18, y + (33.5 if current else 25))
 
 
 def featured(theme):
     f = FEATURED
-    c = Card(WIDE, 196, theme, f"Building: {f['title']}. {f['desc']} Built with {f['stack']}.")
-    c.text(30, 46, "Building now", size=13, weight=500, fill="green")
-    c.text(30, 78, f["title"], size=24, weight=700)
-    for k, line in enumerate(wrap(f["desc"], 480, 14.5)):
-        c.text(30, 108 + k * 22, line, size=14.5, fill="muted")
-    c.text(30, 176, f"{f['stack']}.  {f['where']}", size=12.5, weight=500, fill="muted")
-    graph_motif(c, 556, 14, 268, 168)
+    c = Card(WIDE, 232, theme, f"Building now: {''.join(f['title'])} {f['desc']}")
+    c.frame(radius=32, featured=True)
+    x = 36
+    c.add(f'<circle cx="{x + 4}" cy="52" r="4" fill="{c.p["green"]}"/>')
+    c.add(f'<g class="sp ping"><circle cx="{x + 4}" cy="52" r="4" fill="none" stroke="{c.p["green"]}" stroke-width="1.5"/></g>')
+    c.eyebrow(x + 22, 56, "Building now · live on GitHub Pages", fill="greenT")
+    assert measure("".join(f["title"]), 30, 600, track=-0.04) < 480
+    c.two_tone(x, 104, *f["title"], size=30)
+    for k, line in enumerate(wrap(f["desc"], 440, 15)):
+        c.text(x, 136 + k * 23, line, size=15, fill="ink2")
+    cx = x
+    for ch in f["chips"]:
+        cx += c.chip(cx, 184, ch) + 8
+    for i, (title, sub) in enumerate(f["ways"]):
+        step_tile(c, 536, 26 + i * 64, 270, i + 1, title, sub)
+    ping, _ = spring(duration=1.2)
+    c.css.append(f".ping{{animation:pg 2.4s infinite;animation-timing-function:{ping}}}"
+                 "@keyframes pg{0%{transform:scale(1);opacity:.8}70%,100%{transform:scale(2.2);opacity:0}}")
     return c
 
 
-def project(proj, k):
+# ---------------------------------------------------------------- projects
+def project(proj):
     def build(theme):
-        c = Card(HALF, 168, theme, f"{proj['title']}: {proj['desc']} Built with {proj['stack']}.")
-        c.text(26, 46, proj["title"], size=19, weight=700)
-        lines = wrap(proj["desc"], HALF - 52, 14)
+        c = Card(HALF, 214, theme, f"{proj['title']}: {proj['desc']} Built with {', '.join(proj['chips'])}.")
+        c.frame()
+        c.add(f'<circle cx="28" cy="38" r="4" fill="{c.p[proj["dot"]]}"/>')
+        c.eyebrow(40, 42, proj["tag"])
+        c.text(24, 78, proj["title"], size=21, weight=600)
+        lines = wrap(proj["desc"], HALF - 48, 14.5)
         assert len(lines) <= 3, (proj["title"], lines)
         for i, line in enumerate(lines):
-            c.text(26, 76 + i * 21, line, size=14, fill="muted")
-        col = c.p[ACCENTS[k % 3]]
-        c.add(f'<rect x="26" y="136" width="9" height="9" rx="2" fill="{col}"/>')
-        c.text(42, 145, proj["stack"], size=12.5, weight=500, fill="muted")
+            c.text(24, 108 + i * 21.5, line, size=14.5, fill="ink2")
+        x = 24
+        for ch in proj["chips"]:
+            x += c.chip(x, 168, ch) + 8
         return c
     return build
+
+
+# ---------------------------------------------------------------- path
+def path(theme):
+    c = Card(WIDE, 352, theme, "The path so far: " + "; ".join(
+        f"{s['title']}, {s['sub']}, {s['when']}" for s in PATH))
+    c.frame()
+    c.eyebrow(36, 50, "The path so far")
+    c.two_tone(36, 92, "Cell towers. ", "Then language models.", size=30)
+    gw = (WIDE - 72 - 12) / 2
+    p = c.p
+
+    def done(rx, ry):
+        c.add(f'<path d="M{rx - 12} {ry - 4} l4 4 l8 -9" fill="none" stroke="{p["green"]}" stroke-width="2" '
+              f'stroke-linecap="round" stroke-linejoin="round"/>')
+
+    for i, s in enumerate(PATH):
+        if s.get("current"):
+            x, y, w = 36, 126 + 2 * 70, WIDE - 72
+
+            def now(rx, ry):
+                c.chip(rx - 50, ry - 19, "Now", kind="azure", size=12)
+            step_tile(c, x, y, w, i + 1, s["title"], s["sub"], current=True, right=now)
+        else:
+            x = 36 + (i % 2) * (gw + 12)
+            y = 126 + (i // 2) * 70
+            step_tile(c, x, y, gw, i + 1, s["title"], s["sub"], right=done)
+            c.text(x + gw - 40, y + 25, s["when"], size=11.5, family="mono", fill="ink3", anchor="end")
+    br, _ = spring(duration=1.4)
+    c.css.append(f".breathe{{animation:bt 2.8s infinite;animation-timing-function:{br}}}"
+                 "@keyframes bt{0%{transform:scale(1);opacity:.5}60%,100%{transform:scale(1.9);opacity:0}}")
+    return c
 
 
 # ---------------------------------------------------------------- links
 def link(item):
     def build(theme):
-        c = Card(THIRD, 84, theme, f"{item['title']}: {item['sub']}")
-        x, y = 22, 24
-        if item["slug"] == "linkedin":
-            c.add(f'<rect x="{x}" y="{y}" width="36" height="36" rx="8" fill="#0A66C2"/>')
-            c.text(x + 18, y + 26, "in", size=20, weight=700, fill="#FFFFFF", anchor="middle")
-        elif item["slug"] == "email":
-            c.add(f'<rect x="{x}" y="{y}" width="36" height="36" rx="8" fill="#6D4AFF"/>')
-            c.icon("protonmail", x + 8, y + 8, 20, "#FFFFFF")
+        c = Card(THIRD, 60, theme, item["label"])
+        p = c.p
+        if item.get("primary"):
+            bg, fg, st = p["ink"], p["card"], ""
         else:
-            c.add(f'<rect x="{x}" y="{y}" width="36" height="36" rx="8" fill="{c.p["green"]}" '
-                  f'fill-opacity=".16" stroke="{c.p["green"]}" stroke-opacity=".6"/>')
-            c.text(x + 18, y + 26, "S", size=19, weight=700, anchor="middle")
-        c.text(72, 39, item["title"], size=16, weight=600)
-        c.text(72, 60, item["sub"], size=12.5, fill="muted")
+            bg, fg, st = p["card"], p["ink"], f' stroke="{p["rim"]}"'
+        c.add(f'<rect x=".5" y=".5" width="{THIRD - 1}" height="59" rx="29.5" fill="{bg}"{st}/>')
+        label = item["label"]
+        total = measure(label, 15.5, 600) + 28
+        x = (THIRD - total) / 2
+        if item["slug"] == "linkedin":
+            c.add(f'<rect x="{x:.1f}" y="20" width="19" height="19" rx="4" fill="#0A66C2"/>')
+            c.text(x + 9.5, 34, "in", size=12, weight=700, fill="#FFFFFF", anchor="middle", track=0)
+        elif item["slug"] == "email":
+            c.icon("protonmail", x, 20, 19, "#6D4AFF")
+        else:
+            c.add(f'<rect x="{x + 1:.1f}" y="21" width="17" height="17" rx="5" fill="none" stroke="{fg}" stroke-width="1.6"/>'
+                  f'<rect x="{x + 5:.1f}" y="25" width="9" height="2" rx="1" fill="#1D74FF"/>'
+                  f'<rect x="{x + 5:.1f}" y="29" width="6" height="2" rx="1" fill="#F75D21"/>'
+                  f'<rect x="{x + 5:.1f}" y="33" width="8" height="2" rx="1" fill="#11E7AA"/>')
+        c.text(x + 28, 35.5, label, size=15.5, weight=600, fill=fg, track=-0.01)
         return c
     return build
 
 
 # ---------------------------------------------------------------- stack
 def stack(theme):
-    rows, chip_h, gap = [], 30, 8
-    x_left, x_max = 170, WIDE - 28
-    layout = []
-    y = 30
+    chip_h, gap, x_left, x_max = 32, 8, 176, WIDE - 30
+    layout, y = [], 34
     for group, items in STACK:
-        x = x_left
-        row = []
+        x, row = x_left, []
         for label, slug in items:
-            w = measure(label, 13, 500) + 24 + (22 if slug else 0)
+            w = measure(label, 13, 500) + 24 + (20 if slug else 0)
             if x + w > x_max:
                 layout.append((group, row, y))
                 group, row, x, y = "", [], x_left, y + chip_h + gap
-            row.append((label, slug, x, w))
+            row.append((label, slug, x))
             x += w + gap
         layout.append((group, row, y))
-        y += chip_h + 18
-    h = y + 10
-    names = ", ".join(lbl for _, items in STACK for lbl, _ in items)
-    c = Card(WIDE, int(h), theme, f"Tech stack: {names}")
+        y += chip_h + 14
+    c = Card(WIDE, int(y + 18), theme, "Tools I use: " + ", ".join(lbl for _, it in STACK for lbl, _ in it))
+    c.frame()
     for group, row, ry in layout:
         if group:
-            c.text(30, ry + 20, group, size=14, weight=600)
-        for label, slug, x, w in row:
-            c.add(f'<rect x="{x:.1f}" y="{ry}" width="{w:.1f}" height="{chip_h}" rx="7" '
-                  f'fill="{c.p["faint"]}" stroke="{c.p["edge"]}"/>')
-            tx = x + 12
-            if slug:
-                color = c.p["ink"] if slug in MONO else None
-                c.icon(slug, tx, ry + 7, 16, color)
-                tx += 22
-            c.text(tx, ry + 20, label, size=13, weight=500)
+            c.eyebrow(36, ry + 20, group)
+        for label, slug, x in row:
+            c.chip(x, ry, label, size=13, h=chip_h, icon=slug)
     return c
 
 
 def main():
     both("hero", hero)
     both("project-atlas", featured)
-    for k, proj in enumerate(PROJECTS):
-        both(f"project-{proj['slug']}", project(proj, k))
+    for proj in PROJECTS:
+        both(f"project-{proj['slug']}", project(proj))
+    both("path", path)
     for item in LINKS:
         both(f"link-{item['slug']}", link(item))
     both("stack", stack)

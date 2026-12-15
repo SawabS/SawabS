@@ -15,7 +15,7 @@ import os
 import sys
 import urllib.request
 
-from kit import HALF, USER, WIDE, Card, both, measure
+from kit import HALF, SMOOTH, USER, WIDE, Card, both, measure, spring
 
 # Notebooks store outputs as code bytes and swamp the language chart.
 EXCLUDE_LANGS = {"Jupyter Notebook"}
@@ -119,61 +119,91 @@ def summarise(data):
 
 
 # ---------------------------------------------------------------- cards
+# Same look as the intro cards: engine-style frames, mono eyebrows, and a
+# reveal on load that runs on Apple springs.
+EASE, SETTLE = spring(duration=0.7, bounce=0)
+DRAW, DRAW_T = spring(duration=1.4, bounce=0)
+
+
+def reveal(c, cls="rv"):
+    c.css.append(f".{cls}{{animation:{cls} {SETTLE:.2f}s backwards;animation-timing-function:{EASE};"
+                 f"animation-delay:calc(var(--i,0) * 45ms + 80ms)}}"
+                 f"@keyframes {cls}{{from{{opacity:0;transform:translateY(10px)}}to{{opacity:1;transform:none}}}}")
+
+
 def summary_card(s):
-    # optional metrics show only when they are above zero; six tiles at most
     optional = [("Pull requests", s["prs"]), ("Code reviews", s["reviews"]), ("Stars earned", s["stars"])]
     picked = [(k, short(v)) for k, v in optional if v][:2]
     tiles = ([("Contributions", short(s["total"])), ("Commits", short(s["commits"]))] + picked +
-             [("Repositories", short(s["repos"])), ("Longest streak", f"{s['streak']} days")])
+             [("Repositories", short(s["repos"])), ("Longest streak", f"{s['streak']}d")])
 
     def build(theme):
-        c = Card(WIDE, 128, theme, "Since " + s["since"] + ": " +
+        c = Card(WIDE, 176, theme, f"On GitHub since {s['since']}: " +
                  ", ".join(f"{v} {k.lower()}" for k, v in tiles))
-        c.text(30, 38, f"On GitHub since {s['since']}", size=14, weight=600)
-        col_w = (WIDE - 60) / len(tiles)
+        c.frame()
+        c.eyebrow(32, 46, f"On GitHub since {s['since']}")
+        n = len(tiles)
+        gap = 10
+        tw = (WIDE - 64 - gap * (n - 1)) / n
         for i, (label, value) in enumerate(tiles):
-            x = 30 + i * col_w
-            if i:
-                c.add(f'<line x1="{x - 14:.1f}" y1="62" x2="{x - 14:.1f}" y2="104" stroke="{c.p["line"]}"/>')
-            c.text(x, 86, value, size=26, weight=700)
-            c.text(x, 106, label, size=12.5, fill="muted")
+            x = 32 + i * (tw + gap)
+            last = i == n - 1
+            c.add(f'<g class="sp rv" style="--i:{i}">')
+            c.add(f'<rect x="{x:.1f}" y="66" width="{tw:.1f}" height="80" rx="16" fill="{c.p["card2"]}" '
+                  f'stroke="{c.p["green"] if last else c.p["rim"]}"/>')
+            c.text(x + 16, 108, value, size=28, weight=600, fill="greenT" if last else "ink")
+            c.text(x + 16, 130, label, size=12, fill="ink3")
+            c.add("</g>")
+        reveal(c)
         return c
     return build
 
 
-def calendar_card(s):
-    days = days_of(s["last"])
-    total = s["last"]["contributionCalendar"]["totalContributions"]
+def activity_card(s):
     weeks = s["last"]["contributionCalendar"]["weeks"]
-    peak = max([d["contributionCount"] for d in days] + [1])
-
-    def level(n):
-        if n == 0:
-            return 0
-        return min(4, 1 + int(3 * n / peak + 0.0001)) if peak > 3 else min(4, n)
+    totals = [sum(d["contributionCount"] for d in w["contributionDays"]) for w in weeks]
+    total = s["last"]["contributionCalendar"]["totalContributions"]
+    peak = max(totals) if totals else 0
+    pi = totals.index(peak) if totals else 0
+    peak_week = weeks[pi]["contributionDays"][0]["date"] if weeks else ""
 
     def build(theme):
-        c = Card(WIDE, 178, theme, f"{total} contributions in the last 12 months")
-        c.text(30, 38, "Last 12 months", size=14, weight=600)
-        c.text(WIDE - 30, 38, f"{total:,} contributions", size=13, fill="muted", anchor="end")
-        cell, gap = 11, 3
-        x0, y0 = 66, 64
-        for lab, row in (("Mon", 1), ("Wed", 3), ("Fri", 5)):
-            c.text(30, y0 + row * (cell + gap) + 9, lab, size=10.5, fill="muted")
-        last_month = None
-        for wi, w in enumerate(weeks):
-            x = x0 + wi * (cell + gap)
-            first = w["contributionDays"][0]["date"]
-            m = first[5:7]
-            if m != last_month and wi < len(weeks) - 2:
-                if last_month is not None:
-                    name = dt.date.fromisoformat(first).strftime("%b")
-                    c.text(x, y0 - 8, name, size=10.5, fill="muted")
-                last_month = m
-            for d in w["contributionDays"]:
-                y = y0 + d["weekday"] * (cell + gap)
-                col = c.p["heat"][level(d["contributionCount"])]
-                c.add(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="{col}"/>')
+        when = dt.date.fromisoformat(peak_week).strftime("%-d %b") if peak_week else ""
+        c = Card(WIDE, 236, theme, f"{total} contributions in the last 12 months; busiest week {peak} (week of {when})")
+        p = c.p
+        c.frame()
+        c.eyebrow(32, 46, "Last 12 months")
+        c.two_tone(32, 84, f"{total:,} contributions. ", f"Busiest week: {peak}.", size=26)
+        wx, wy, ww, wh = 32, 104, WIDE - 64, 104
+        c.add(f'<rect x="{wx}" y="{wy}" width="{ww}" height="{wh}" rx="14" fill="{p["well"] if theme == "light" else "#14151B"}"/>')
+        if len(totals) > 1:
+            pad = 14
+            top = max(peak, 1)
+            xs = [wx + pad + i * (ww - 2 * pad) / (len(totals) - 1) for i in range(len(totals))]
+            ys = [wy + wh - pad - t / top * (wh - 2 * pad) for t in totals]
+            pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
+            g = c.uid("ar")
+            c.defs.append(f'<linearGradient id="{g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{p["azure"]}" stop-opacity=".28"/>'
+                          f'<stop offset="1" stop-color="{p["azure"]}" stop-opacity="0"/></linearGradient>')
+            c.add(f'<polygon class="area" points="{xs[0]:.1f},{wy + wh - pad} {pts} {xs[-1]:.1f},{wy + wh - pad}" fill="url(#{g})"/>')
+            c.add(f'<rect x="{xs[pi] - 7:.1f}" y="{wy}" width="14" height="{wh}" fill="{p["azure"]}" opacity=".12"/>')
+            c.add(f'<polyline class="line" pathLength="1" points="{pts}" fill="none" stroke="{p["azure"]}" stroke-width="2" '
+                  f'stroke-linejoin="round" stroke-linecap="round"/>')
+            c.add(f'<g class="sp dot"><circle cx="{xs[pi]:.1f}" cy="{ys[pi]:.1f}" r="5" fill="{p["azure"]}" stroke="{p["card"]}" stroke-width="2"/></g>')
+            # month ticks
+            last = None
+            for i, w in enumerate(weeks):
+                m = w["contributionDays"][0]["date"][5:7]
+                if last is not None and m != last and i < len(weeks) - 1:
+                    name = dt.date.fromisoformat(w["contributionDays"][0]["date"]).strftime("%b")
+                    c.text(xs[i], wy + wh + 18, name, size=10.5, family="mono", fill="ink3", anchor="middle")
+                last = m
+            c.css.append(f".line{{stroke-dasharray:1;animation:dr {DRAW_T:.2f}s .1s backwards;animation-timing-function:{DRAW}}}"
+                         "@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}"
+                         f".area{{animation:fa {DRAW_T:.2f}s .3s backwards}}@keyframes fa{{from{{opacity:0}}to{{opacity:1}}}}"
+                         f".dot{{animation:dp {spring(duration=.5, bounce=.3)[1]:.2f}s {DRAW_T * .8:.2f}s backwards;"
+                         f"animation-timing-function:{spring(duration=.5, bounce=.3)[0]}}}"
+                         "@keyframes dp{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}")
         return c
     return build
 
@@ -181,29 +211,33 @@ def calendar_card(s):
 def languages_card(s):
     langs = s["langs"]
     total = sum(v[0] for _, v in langs) or 1
-    top = langs[:6]
+    top = langs[:5]
     rest = total - sum(v[0] for _, v in top)
 
     def build(theme):
-        names = ", ".join(f"{n} {v[0] / total:.0%}" for n, v in top)
-        c = Card(HALF, 214, theme, f"Languages across my repositories: {names}")
-        c.text(26, 38, "Languages in my repos", size=14, weight=600)
-        x, bw = 26, HALF - 52
-        segs = top + ([("Other", (rest, c.p["line"]))] if rest > 0 else [])
-        c.add('<clipPath id="bar"><rect x="26" y="56" width="%d" height="10" rx="5"/></clipPath><g clip-path="url(#bar)">' % bw)
-        for name, (size, color) in segs:
-            w = bw * size / total
-            c.add(f'<rect x="{x:.1f}" y="56" width="{w + .5:.1f}" height="10" fill="{color}"/>')
-            x += w
-        c.add("</g>")
-        for i, (name, (size, color)) in enumerate(top):
-            col, row = i % 2, i // 2
-            lx, ly = 26 + col * 182, 98 + row * 34
-            c.add(f'<circle cx="{lx + 5}" cy="{ly - 4.5}" r="5" fill="{color}"/>')
-            c.text(lx + 18, ly, name, size=13.5, weight=500)
-            c.text(lx + 168, ly, f"{size / total:.0%}", size=13, fill="muted", anchor="end")
+        c = Card(HALF, 232, theme, "Languages across my repositories: " +
+                 ", ".join(f"{n} {v[0] / total:.0%}" for n, v in top))
+        p = c.p
+        cols = [p["azure"], p["green"], p["orange"], p["amber"], "#9D7BFF", p["ink3"]]
+        c.frame()
+        c.eyebrow(26, 46, "Languages in my repos")
+        segs = [(n, v[0]) for n, v in top] + ([("Other", rest)] if rest > 0 else [])
+        x, bw, gap = 26.0, HALF - 52, 3
+        usable = bw - gap * (len(segs) - 1)
+        for i, (name, size) in enumerate(segs):
+            w = max(2, usable * size / total)
+            c.add(f'<g class="sp rv" style="--i:{i}"><rect x="{x:.1f}" y="66" width="{w:.1f}" height="10" rx="5" fill="{cols[i]}"/></g>')
+            x += w + gap
+        for i, (name, size) in enumerate(segs):
+            ly = 112 + i * 21
+            if ly > 214:
+                break
+            c.add(f'<rect x="26" y="{ly - 9}" width="9" height="9" rx="2.5" fill="{cols[i]}"/>')
+            c.text(44, ly, name, size=13.5, weight=500)
+            c.text(HALF - 26, ly, f"{size / total:.0%}", size=12.5, family="mono", fill="ink3", anchor="end")
         if not top:
-            c.text(26, 110, "No language data yet.", size=13.5, fill="muted")
+            c.text(26, 120, "No language data yet.", size=13.5, fill="ink3")
+        reveal(c)
         return c
     return build
 
@@ -212,25 +246,30 @@ def weekday_card(s):
     wd = s["weekday"]
     order = [1, 2, 3, 4, 5, 6, 0]
     labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    full = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     peak = max(wd) or 1
-    busiest = labels[order.index(wd.index(max(wd)))] if max(wd) else None
+    bi = order.index(wd.index(max(wd))) if max(wd) else None
 
     def build(theme):
-        c = Card(HALF, 214, theme, "Contributions by weekday" +
-                 (f", busiest on {busiest}" if busiest else ""))
-        c.text(26, 38, "When I ship", size=14, weight=600)
-        if busiest:
-            full = dict(Mon="Monday", Tue="Tuesday", Wed="Wednesday", Thu="Thursday",
-                        Fri="Friday", Sat="Saturday", Sun="Sunday")[busiest]
-            c.text(HALF - 26, 38, f"Busiest on {full}", size=12.5, fill="muted", anchor="end")
-        base, top_h = 178, 104
+        c = Card(HALF, 232, theme, "Contributions by weekday" + (f", busiest on {full[bi]}" if bi is not None else ""))
+        p = c.p
+        c.frame()
+        c.eyebrow(26, 46, "When I ship")
+        if bi is not None:
+            c.text(HALF - 26, 46, f"Busiest: {full[bi]}", size=12, fill="ink3", anchor="end")
+        base, top_h = 186, 110
         slot = (HALF - 52) / 7
         for i, k in enumerate(order):
-            h = max(3, top_h * wd[k] / peak)
-            x = 26 + i * slot + slot * 0.2
-            col = c.p["sun"] if wd[k] == peak and max(wd) else c.p["green"]
-            c.add(f'<rect x="{x:.1f}" y="{base - h:.1f}" width="{slot * 0.6:.1f}" height="{h:.1f}" rx="4" fill="{col}"/>')
-            c.text(x + slot * 0.3, base + 20, labels[i], size=11.5, fill="muted", anchor="middle")
+            h = max(4, top_h * wd[k] / peak)
+            x = 26 + i * slot + slot * .18
+            col = p["azure"] if i == bi else (p["rim"] if theme == "dark" else "#E2DCD0")
+            c.add(f'<g class="bar" style="--i:{i}"><rect x="{x:.1f}" y="{base - h:.1f}" width="{slot * .64:.1f}" height="{h:.1f}" rx="7" fill="{col}"/></g>')
+            c.text(x + slot * .32, base + 22, labels[i], size=11, family="mono",
+                   fill="ink" if i == bi else "ink3", anchor="middle")
+        e, t = spring(duration=.7, bounce=.15)
+        c.css.append(".bar{transform-box:fill-box;transform-origin:50% 100%;"
+                     f"animation:gr {t:.2f}s backwards;animation-timing-function:{e};animation-delay:calc(var(--i) * 50ms + 100ms)}}"
+                     "@keyframes gr{from{transform:scaleY(0)}to{transform:scaleY(1)}}")
         return c
     return build
 
@@ -238,15 +277,15 @@ def weekday_card(s):
 def placeholder(name, w, h, title):
     def build(theme):
         c = Card(w, h, theme, f"{title}: waiting for the first refresh")
-        c.text(26 if w < WIDE else 30, 38, title, size=14, weight=600)
-        c.text(w / 2, h / 2 + 10, "Fills in after the first workflow run.", size=13,
-               fill="muted", anchor="middle")
+        c.frame()
+        c.eyebrow(26 if w < WIDE else 32, 46, title)
+        c.text(w / 2, h / 2 + 14, "Fills in after the first workflow run.", size=13, fill="ink3", anchor="middle")
         return c
     both(name, build)
 
 
-CARDS = [("stats-summary", WIDE, 128, "On GitHub"), ("stats-calendar", WIDE, 178, "Last 12 months"),
-         ("stats-languages", HALF, 214, "Languages in my repos"), ("stats-weekdays", HALF, 214, "When I ship")]
+CARDS = [("stats-summary", WIDE, 176, "On GitHub"), ("stats-activity", WIDE, 236, "Last 12 months"),
+         ("stats-languages", HALF, 232, "Languages in my repos"), ("stats-weekdays", HALF, 232, "When I ship")]
 
 
 def main():
@@ -260,7 +299,7 @@ def main():
         data = fetch()
     s = summarise(data)
     both("stats-summary", summary_card(s))
-    both("stats-calendar", calendar_card(s))
+    both("stats-activity", activity_card(s))
     both("stats-languages", languages_card(s))
     both("stats-weekdays", weekday_card(s))
     print(f"{s['total']} contributions, {s['repos']} repos, streak {s['streak']}")
