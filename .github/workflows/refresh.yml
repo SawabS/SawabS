@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install fonttools brotli
+      - run: pip install fonttools==4.67.0 brotli==1.2.1   # same versions as local builds, so cards don't churn
       - name: Static cards
         run: python3 scripts/intro.py
       - name: Live stats
