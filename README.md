@@ -59,4 +59,4 @@ I'm **Sawab Sarkavri**, an AI engineer in Erbil. I'm an AI research engineer at 
 
 </details>
 
-<sub>Cards are drawn by <code>scripts/</code>; stats refresh every 6 hours. Logos and their licences are listed in <code>scripts/LOGOS.md</code>. The cards dress for the season (snow and frost in winter, Newroz petals in spring, sparkles in summer, leaves in autumn) and the motion runs on Apple-style springs; it all stops when your system asks for reduced motion.</sub>
+<sub>Cards are drawn by <code>scripts/</code>; stats refresh every 6 hours. Logos and their licences are listed in <code>scripts/LOGOS.md</code>. The hero's skyline follows the season, and the motion runs on Apple-style springs; it all stops when your system asks for reduced motion.</sub>
