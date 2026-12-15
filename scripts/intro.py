@@ -20,55 +20,62 @@ CORPUS = ["ئەز ب کوردی دئاخڤم", "تو ب کوردی دئاخڤی"
 SHOW, TARGET, GLOSS = "ئەز ب کوردی دئاخڤم", "کوردی", "“I speak Kurdish”, in Bahdini"
 STEPS = [0, 4, 7, 15]
 
-FEATURED = dict(
-    title=("AI Engineering Atlas. ", "264 concepts."),
-    desc=("An interactive knowledge base of AI engineering in nine chapters, from "
-          "Python and LLMs to agents, evals and deployment."),
-    chips=["TypeScript", "React 19", "GitHub Pages"],
-    ways=[("share-2", "Graph", "Cypher-style queries"), ("table-2", "Table", "Sort and filter"),
-          ("book-open", "Read", "One chapter a page")])
-
-# live=True: the card links to a running site; otherwise to the source
-PROJECTS = [
-    dict(slug="blueprint", tag="Course", accent="azure", icon="layers", logo="p-blueprint", live=True, title="AI Engineering Blueprint",
-         desc="Grows one API call into a production AI system: 19 lessons and 35 interactives, including a Sorani tokenizer.",
-         chips=["HTML", "KaTeX", "Playwright"]),
-    dict(slug="kdx", tag="Language AI", accent="green", icon="scan-text", live=False, title="Kurdish Data Explorer",
-         desc="A research workspace for Sorani text: topic models over 100,000 documents, embedding comparison and grounded Q&A.",
-         chips=["FastAPI", "React", "BERTopic"]),
-    dict(slug="mcp-index", tag="Systems", accent="orange", icon="plug", live=False, title="MCP Index",
-         desc="A source-first knowledge base for the Model Context Protocol, with 19,638 registry servers and a chat that cites commits.",
-         chips=["Next.js", "RAG", "Obsidian"]),
-    dict(slug="vejin", tag="Kurdish literature", accent="amber", icon="feather", live=True, title="Vejin",
-         desc="A reading room for Feqiyê Teyran's Bêyta Dilî in Kurdish Arabic script, Kurmanji Latin, Arabic and English.",
-         chips=["Classical poetry", "Four scripts"]),
-    dict(slug="halo", tag="Interfaces", accent="amber", icon="sparkles", live=False, title="Halo",
-         desc="A design skill for AI agents that builds calm, bilingual interfaces with quiet motion and vector PDF.",
-         chips=["Agent skill", "MIT licence"]),
-    dict(slug="tablet", tag="Systems", accent="orange", icon="pen-tool", live=False, title="Gotop tablet driver",
-         desc="Full-area, pressure-sensitive Linux support for VINSA, 10moons and other Gotop 08f2:6811 tablets.",
-         chips=["C", "libusb", "uinput"]),
-    dict(slug="aro", tag="Research tools", accent="green", icon="book-open-check", logo="p-aro", live=True, title="ARO Publication Guide",
-         desc="A source-linked companion for publishing in Koya University's journal, from manuscript to DOI.",
-         chips=["Knowledge graph", "Static site"]),
-    dict(slug="hitex", tag="Data UI", accent="azure", icon="calendar-clock", live=True, title="HITEX 26 Explorer",
-         desc="An independent planner for a conference in Erbil: a to-scale schedule, a live Now marker and speaker search.",
-         chips=["Next.js 16", "Tailwind CSS 4", "Recharts"]),
-]
-
-MORE = [
-    dict(slug="ml-exam", icon="graduation-cap", accent="azure", live=False, title="ML and DL assessment",
-         desc="A 60-question exam drawn from 304 authored machine learning questions."),
-    dict(slug="kinship", icon="users", accent="green", logo="p-kinship", live=True, title="Kinship Studio",
-         desc="A local-first family tree whiteboard that keeps records in your browser."),
-    dict(slug="krg-graph", icon="database", accent="azure", live=False, title="KRG open data graph",
-         desc="Kurdistan Region open data modelled and queried as a Neo4j graph."),
-    dict(slug="fuzzy", icon="heart-pulse", accent="orange", live=False, title="Fuzzy CPB controller",
-         desc="A nine-rule Mamdani controller for a heart-lung bypass pump."),
-    dict(slug="cost", icon="calculator", accent="green", logo="p-cost", live=True, title="Model cost calculator",
-         desc="Works out what an LLM workload costs before you run it."),
-    dict(slug="conan", icon="search", accent="orange", logo="p-conan", live=True, title="Conan Casebook",
-         desc="255 Detective Conan episodes in nine arcs, each with its rating."),
+# Every public project, one size of card, two film strips moving in opposite
+# directions. `live` marks a running site; `logo` uses the project's own favicon.
+G, P = "https://github.com/SawabS/", "https://sawabs.github.io/"
+FILM = [
+    [   # top strip, scrolls left
+        dict(tag="Building now", accent="green", icon="waypoints", live=True, title="AI Engineering Atlas",
+             desc="264 AI engineering concepts in nine chapters, from Python and LLMs to agents, evals and deployment.",
+             chips=["TypeScript", "React 19"], href=P + "ai-engineering-atlas/"),
+        dict(tag="Course", accent="azure", icon="layers", logo="p-blueprint", live=True, title="AI Engineering Blueprint",
+             desc="Grows one API call into a production AI system: 19 lessons and 35 interactives.",
+             chips=["HTML", "Playwright"], href=P + "ai-engineering-blueprint/"),
+        dict(tag="Language AI", accent="green", icon="scan-text", live=False, title="Kurdish Data Explorer",
+             desc="Topic models over 100,000 Sorani documents, embedding comparison and grounded Q&A.",
+             chips=["FastAPI", "BERTopic"], href=G + "NLP_KurdishDataExplorer"),
+        dict(tag="Systems", accent="orange", icon="plug", live=False, title="MCP Index",
+             desc="A source-first knowledge base for the Model Context Protocol, with a chat that cites commits.",
+             chips=["Next.js", "RAG"], href=G + "mcp-index"),
+        dict(tag="Kurdish literature", accent="amber", icon="feather", live=True, title="Vejin",
+             desc="Feqiyê Teyran's Bêyta Dilî in Kurdish Arabic script, Kurmanji Latin, Arabic and English.",
+             chips=["Four scripts", "Poetry"], href=P + "vejin/"),
+        dict(tag="Agent skill", accent="amber", icon="sparkles", live=False, title="Halo",
+             desc="A design skill for AI agents that builds calm, bilingual interfaces with quiet motion.",
+             chips=["Design", "MIT"], href=G + "halo-design-skill"),
+        dict(tag="Linux", accent="orange", icon="pen-tool", live=False, title="Gotop tablet driver",
+             desc="Full-area, pressure-sensitive Linux support for VINSA, 10moons and other Gotop tablets.",
+             chips=["C", "libusb"], href=G + "gotop-t501-tablet-linux"),
+        dict(tag="Research tools", accent="green", icon="book-open-check", logo="p-aro", live=True, title="ARO Publication Guide",
+             desc="A source-linked companion for publishing in Koya University's journal, from manuscript to DOI.",
+             chips=["Knowledge graph"], href=P + "ARO-Publishing-Guide/"),
+    ],
+    [   # bottom strip, scrolls right
+        dict(tag="Data UI", accent="azure", icon="calendar-clock", live=True, title="HITEX 26 Explorer",
+             desc="An independent planner for a conference in Erbil, with a live Now marker and speaker search.",
+             chips=["Next.js 16", "Recharts"], href=P + "HITEX-26-Conference-Explorer/"),
+        dict(tag="Data mining", accent="orange", icon="car", live=False, title="US Accidents explorer",
+             desc="Mining and visualising 7.7 million US traffic accident records.",
+             chips=["React", "NestJS", "Python"], href=G + "Data-Mining-Project"),
+        dict(tag="Assessment", accent="azure", icon="graduation-cap", live=False, title="ML and DL assessment",
+             desc="A 60-question exam drawn from 304 authored machine learning questions.",
+             chips=["JavaScript", "304 questions"], href=G + "ML_exam"),
+        dict(tag="Local-first", accent="green", icon="users", logo="p-kinship", live=True, title="Kinship Studio",
+             desc="A family tree whiteboard that keeps every record in your browser.",
+             chips=["JavaScript", "Offline"], href=P + "family-tree-studio/"),
+        dict(tag="Graph data", accent="azure", icon="database", live=False, title="KRG open data graph",
+             desc="Kurdistan Region open data modelled and queried as a Neo4j graph.",
+             chips=["Neo4j", "Cypher"], href=G + "ADB_GroupProject"),
+        dict(tag="Control systems", accent="orange", icon="heart-pulse", live=False, title="Fuzzy CPB controller",
+             desc="A nine-rule Mamdani controller for a heart-lung bypass pump, with a LaTeX report.",
+             chips=["Python", "Fuzzy logic"], href=G + "fuzzy_cbp_controller"),
+        dict(tag="Tools", accent="green", icon="calculator", logo="p-cost", live=True, title="Model cost calculator",
+             desc="Works out what an LLM workload costs before you run it.",
+             chips=["JavaScript", "LLM pricing"], href=P + "model-usage-calculator/"),
+        dict(tag="Fan project", accent="orange", icon="search", logo="p-conan", live=True, title="Conan Casebook",
+             desc="255 Detective Conan episodes in nine arcs, each with its rating.",
+             chips=["Static site", "Watchlist"], href=P + "DetectiveConanMainPlot/"),
+    ],
 ]
 
 PATH = [
@@ -95,7 +102,7 @@ STACK = [
     ("Frontend", [("react", "React"), ("nextjs", "Next.js"), ("vite", "Vite"), ("tailwind", "Tailwind"), ("d3", "D3")]),
     ("Backend", [("fastapi", "FastAPI"), ("nodejs", "Node.js"), ("nestjs", "NestJS")]),
     ("AI and ML", [("pytorch", "PyTorch"), ("huggingface", "Hugging Face"), ("openai", "OpenAI"), ("nvidia", "NVIDIA")]),
-    ("AI agents", [("claude", "Claude Code"), ("mcp", "MCP")]),
+    ("AI agents", [("claude", "Claude Code"), ("mcp", "MCP"), ("langchain", "LangChain"), ("langgraph", "LangGraph"), ("langfuse", "Langfuse")]),
     ("Data", [("neo4j", "Neo4j"), ("postgres", "PostgreSQL"), ("sqlite", "SQLite")]),
     ("DevOps and cloud", [("docker", "Docker"), ("githubactions", "GH Actions"), ("linux", "Linux"),
                           ("vercel", "Vercel"), ("fly", "Fly.io")]),
@@ -310,70 +317,82 @@ def source_mark(c, x, y, live):
         c.text(x, y, label, size=12, weight=500, fill="ink3", anchor="end")
 
 
-# ---------------------------------------------------------------- featured
-def featured(theme):
-    f = FEATURED
-    c = Card(WIDE, 232, theme, f"Building now: {''.join(f['title'])} {f['desc']}")
-    c.frame(radius=32, featured=True)
-    x = 36
-    c.tile(x, 30, 40, "green", "waypoints")
-    c.add(f'<circle cx="{x + 58}" cy="50" r="4" fill="{c.p["green"]}"/>')
-    c.add(f'<g class="sp ping"><circle cx="{x + 58}" cy="50" r="4" fill="none" stroke="{c.p["green"]}" stroke-width="1.5"/></g>')
-    c.eyebrow(x + 72, 54, "Building now · live", fill="greenT")
-    assert measure("".join(f["title"]), 30, 600, track=-0.04) < 480
-    c.two_tone(x, 110, *f["title"], size=30)
-    for k, line in enumerate(wrap(f["desc"], 440, 15)):
-        c.text(x, 140 + k * 23, line, size=15, fill="ink2")
-    cx = x
-    for ch in f["chips"]:
-        cx += c.chip(cx, 186, ch) + 8
-    for i, (icon, title, sub) in enumerate(f["ways"]):
-        step_tile(c, 536, 26 + i * 64, 270, icon, title, sub, accent=["azure", "orange", "green"][i])
-    ping, _ = spring(duration=1.2)
-    c.css.append(f".ping{{animation:pg 2.4s infinite;animation-timing-function:{ping}}}"
-                 "@keyframes pg{0%{transform:scale(1);opacity:.8}70%,100%{transform:scale(2.2);opacity:0}}")
+# ---------------------------------------------------------------- film strips
+CW, CH, GAP = 292, 208, 16
+SPEED = 34     # px per second; a slow, steady crawl like film through a gate
+
+
+def film_card(c, item):
+    """One project card, drawn at the origin (the caller translates it)."""
+    p = c.p
+    c.add(f'<rect x=".5" y=".5" width="{CW - 1}" height="{CH - 1}" rx="20" fill="{p["card"]}" stroke="{p["rim"]}"/>')
+    if item.get("logo"):
+        c.logo(item["logo"], 18, 18, 38)
+    else:
+        c.tile(18, 18, 38, item["accent"], item["icon"])
+    c.eyebrow(66, 41, item["tag"])
+    source_mark(c, CW - 18, 41, item["live"])
+    assert measure(item["title"], 17.5, 600, track=-.02) < CW - 36, item["title"]
+    c.text(18, 88, item["title"], size=17.5, weight=600)
+    lines = wrap(item["desc"], CW - 36, 13.5)
+    assert len(lines) <= 3, (item["title"], lines)
+    for i, line in enumerate(lines):
+        c.text(18, 112 + i * 19.5, line, size=13.5, fill="ink2")
+    x = 18
+    for ch in item["chips"]:
+        w = measure(ch, 11.5, 500) + 22
+        assert x + w <= CW - 18, item["title"]
+        c.chip(x, 168, ch, size=11.5, h=24)
+        x += w + 6
+
+
+def strip(theme):
+    rows = FILM
+    pitch = CW + GAP
+    span = pitch * max(len(r) for r in rows)
+    band_h = CH + 44
+    top = 60
+    H = top + 2 * band_h + 18 + 22
+    names = "; ".join(f"{i['title']}: {i['desc']}" for r in rows for i in r)
+    c = Card(WIDE, H, theme, f"{sum(len(r) for r in rows)} public projects in two moving film strips. {names}")
+    p = c.p
+    c.frame()
+    c.glyph("layers", 32, 31, 15, "ink3")
+    c.eyebrow(54, 42, "Projects and repos")
+    c.text(WIDE - 32, 42, f"{sum(len(r) for r in rows)} public projects", size=12.5, fill="ink3", anchor="end")
+    # fade the film out at both edges of the window
+    fade, mask = c.uid("fd"), c.uid("mk")
+    c.defs.append(f'<linearGradient id="{fade}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+                  f'<stop offset=".06" stop-color="#fff"/><stop offset=".94" stop-color="#fff"/>'
+                  f'<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+                  f'<mask id="{mask}" maskUnits="userSpaceOnUse" x="0" y="0" width="{WIDE}" height="{H}">'
+                  f'<rect x="1" y="0" width="{WIDE - 2}" height="{H}" fill="url(#{fade})"/></mask>')
+    base = "#0F1015" if theme == "dark" else "#ECE8E0"
+    hole = "#2B2D38" if theme == "dark" else p["card"]
+    for r, row in enumerate(rows):
+        y0 = top + r * (band_h + 18)
+        rid = c.uid("row")
+        # one copy of the row lives in defs; two <use> copies make the loop seamless
+        saved, c.parts = c.parts, []
+        c.add(f'<rect x="0" y="0" width="{span}" height="{band_h}" fill="{base}"/>')
+        for hx in range(10, span, 24):
+            c.add(f'<rect x="{hx}" y="7" width="11" height="8" rx="2" fill="{hole}"/>'
+                  f'<rect x="{hx}" y="{band_h - 15}" width="11" height="8" rx="2" fill="{hole}"/>')
+        for i, item in enumerate(row):
+            c.add(f'<g transform="translate({GAP / 2 + i * pitch:.1f} 22)">')
+            film_card(c, item)
+            c.add("</g>")
+        body = "".join(c.parts)
+        c.parts = saved
+        c.defs.append(f'<g id="{rid}">{body}</g>')
+        c.add(f'<g mask="url(#{mask})"><g transform="translate(0 {y0})"><g class="reel{r}">'
+              f'<use href="#{rid}"/><use href="#{rid}" x="{span}"/></g></g></g>')
+    dur = span / SPEED
+    c.css.append(f".reel0{{animation:rl0 {dur:.0f}s linear infinite}}"
+                 f"@keyframes rl0{{from{{transform:translateX(0)}}to{{transform:translateX(-{span}px)}}}}"
+                 f".reel1{{animation:rl1 {dur:.0f}s linear infinite}}"
+                 f"@keyframes rl1{{from{{transform:translateX(-{span}px)}}to{{transform:translateX(0)}}}}")
     return c
-
-
-# ---------------------------------------------------------------- projects
-def project(proj):
-    def build(theme):
-        c = Card(HALF, 232, theme, f"{proj['title']}: {proj['desc']} Built with {', '.join(proj['chips'])}.")
-        c.frame()
-        if proj.get("logo"):
-            c.logo(proj["logo"], 24, 24, 42)
-        else:
-            c.tile(24, 24, 42, proj["accent"], proj["icon"])
-        c.eyebrow(80, 50, proj["tag"])
-        source_mark(c, HALF - 24, 50, proj["live"])
-        c.text(24, 100, proj["title"], size=21, weight=600)
-        lines = wrap(proj["desc"], HALF - 48, 14.5)
-        assert len(lines) <= 3, (proj["title"], lines)
-        for i, line in enumerate(lines):
-            c.text(24, 128 + i * 21.5, line, size=14.5, fill="ink2")
-        x = 24
-        for ch in proj["chips"]:
-            x += c.chip(x, 186, ch) + 8
-        return c
-    return build
-
-
-def more(item):
-    def build(theme):
-        c = Card(THIRD, 160, theme, f"{item['title']}: {item['desc']}")
-        c.frame(radius=20)
-        if item.get("logo"):
-            c.logo(item["logo"], 20, 20, 36)
-        else:
-            c.tile(20, 20, 36, item["accent"], item["icon"])
-        source_mark(c, THIRD - 20, 42, item["live"])
-        c.text(20, 84, item["title"], size=16, weight=600)
-        lines = wrap(item["desc"], THIRD - 40, 13)
-        assert len(lines) <= 3, (item["title"], lines)
-        for i, line in enumerate(lines):
-            c.text(20, 108 + i * 19, line, size=13, fill="ink2")
-        return c
-    return build
 
 
 # ---------------------------------------------------------------- path
@@ -467,11 +486,7 @@ def stack(theme):
 
 def main():
     both("hero", hero)
-    both("project-atlas", featured)
-    for proj in PROJECTS:
-        both(f"project-{proj['slug']}", project(proj))
-    for item in MORE:
-        both(f"more-{item['slug']}", more(item))
+    both("projects", strip)
     both("path", path)
     for item in LINKS:
         both(f"link-{item['slug']}", link(item))
