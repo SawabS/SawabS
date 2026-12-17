@@ -315,10 +315,58 @@ class Citadel:
             p1 = self.P(tuple(b[i] + (c[i] - b[i]) * f for i in range(3)))
             steps.append(f"M{p0[0]:.1f} {p0[1]:.1f}L{p1[0]:.1f} {p1[1]:.1f}")
         self.base.append(f'<path d="{"".join(steps)}" stroke="{pal["mound_lo"]}" stroke-width=".7"/>')
+        # Flag Day: the giant flag spread down the slope beside the stair
+        self.draped_flag(g0 - .42, g0 - .08, .06, .78)
         # the flag pole stands just inside the gate
         self.pole_foot = self.rim(t, inset=DEPTH + 4)
         self.pole_top = (self.pole_foot[0], self.pole_foot[1], HM + 64)
         self.items.append((self.depth([self.pole_foot]), self.pole()))
+
+
+    def slope_point(self, t, f):
+        """A point on the mound's face: t around the rim, f from the rim (0) to the plain (1)."""
+        return self.rim(t, z=HM * (1 - f), grow=SLOPE * f)
+
+    def draped_flag(self, t0, t1, f0, f1, n=64):
+        """The giant flag spread down the slope on Flag Day. The cloth is cut into
+        strips across its length; each strip is mapped onto the slope with its own
+        affine transform, and a shadow rolls along the strips like wind under cloth."""
+        fid, W_ = "drape", 1.5
+        rays = []
+        cx_, cy_, R, r_ = W_ / 2, .5, .27, .15
+        for k in range(21):
+            a = -math.pi / 2 + 2 * math.pi * k / 21
+            da = math.pi / 21 * .55
+            rays.append(f"M{cx_ + r_ * .9 * math.cos(a - da):.4f} {cy_ + r_ * .9 * math.sin(a - da):.4f}"
+                        f"L{cx_ + R * math.cos(a):.4f} {cy_ + R * math.sin(a):.4f}"
+                        f"L{cx_ + r_ * .9 * math.cos(a + da):.4f} {cy_ + r_ * .9 * math.sin(a + da):.4f}Z")
+        dim = (lambda c: _mix(c, "#0B0D14", .45)) if self.dark else (lambda c: c)
+        red, white, green, gold = dim("#ED2024"), dim("#FFFFFF"), dim("#278E43"), dim("#FEBD11")
+        defs = [f'<g id="{fid}"><rect width="{W_}" height=".3334" fill="{red}"/><rect y=".3333" width="{W_}" height=".3334" fill="{white}"/>'
+                f'<rect y=".6666" width="{W_}" height=".3334" fill="{green}"/><path d="{"".join(rays)}" fill="{gold}"/>'
+                f'<circle cx="{cx_}" cy="{cy_}" r="{r_}" fill="{gold}"/></g>']
+        out, css = [], []
+        dx = W_ / n
+        for i in range(n):
+            u = i * dx
+            # this strip's corners on the slope (the red edge lies uphill, by the wall)
+            ta, tb = t0 + (t1 - t0) * u / W_, t0 + (t1 - t0) * (u + dx) / W_
+            o, x1, y1 = self.P(self.slope_point(ta, f0)), self.P(self.slope_point(tb, f0)), self.P(self.slope_point(ta, f1))
+            ax, ay = (x1[0] - o[0]) / dx, (x1[1] - o[1]) / dx
+            cx2, cy2 = y1[0] - o[0], y1[1] - o[1]
+            m = f"matrix({ax:.4f} {ay:.4f} {cx2:.4f} {cy2:.4f} {o[0] - u * ax:.3f} {o[1] - u * ay:.3f})"
+            cid = f"dr{i}"
+            defs.append(f'<clipPath id="{cid}"><rect x="{u - .012:.4f}" y="0" width="{dx + .024:.4f}" height="1"/></clipPath>')
+            delay = -(20 - i * .05)
+            css.append(f".dw{i}{{animation:dw{i} 1.7s cubic-bezier(.45,0,.55,1) {delay:.2f}s infinite alternate}}"
+                       f"@keyframes dw{i}{{from{{opacity:0}}to{{opacity:.15}}}}"
+                       f".dl{i}{{animation:dl{i} 1.7s cubic-bezier(.45,0,.55,1) {delay - .85:.2f}s infinite alternate}}"
+                       f"@keyframes dl{i}{{from{{opacity:0}}to{{opacity:.11}}}}")
+            out.append(f'<g transform="{m}" clip-path="url(#{cid})"><use href="#{fid}"/>'
+                       f'<rect class="dw{i}" x="{u:.4f}" width="{dx:.4f}" height="1" fill="#000" opacity="0"/>'
+                       f'<rect class="dl{i}" x="{u:.4f}" width="{dx:.4f}" height="1" fill="#FFF" opacity="0"/></g>')
+        self.flag_css = "".join(css)
+        self.base.append(f'<defs>{"".join(defs)}</defs>' + "".join(out))
 
     def pole(self):
         p0, p1 = self.P(self.pole_foot), self.P(self.pole_top)

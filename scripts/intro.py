@@ -218,6 +218,7 @@ def scene(c, top):
     # the citadel itself: a small 3D model, seen from the south-west
     cit = Citadel(c.theme, (66, 774, H + 6), p["card"]).build()
     out.append(cit.svg())
+    c.css.append(cit.flag_css)
     fx, fy, length = cit.flag_anchor()
     fw = max(26, length * .4)
     out.append(flag(c, fx + .7, fy, round(fw, 1), round(fw * 2 / 3, 1)))
