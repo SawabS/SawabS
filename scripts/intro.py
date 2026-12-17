@@ -192,91 +192,232 @@ def pct(s):
     return f"{s / LOOP * 100:.3f}%"
 
 
-HERO_H = 468
+HERO_H = 584
 
 
 def scene(c, top):
-    """The hero's one seasonal moment: a quiet skyline of the Erbil Citadel on its
-    mound against a single ridge, with a light fall of the season's particles."""
+    """The hero's one seasonal moment: the south face of the citadel of the poster's
+    city, drawn from photographs, with its flag and a light fall of the season's
+    particles. Daylight sand in the light theme; warm floodlight in the dark one."""
     p, dark = c.p, c.theme == "dark"
     W, H = c.w, c.h
     rnd = random.Random(1966)
     tint = SEASONS[SEASON]["tint"]
-    hill = mix(p["card"], "#FFFFFF" if dark else "#9FB3CC", .06 if dark else .2)
-    cit = mix(p["card"], "#FFFFFF" if dark else "#6F86A6", .16 if dark else .42)
+    if dark:
+        wall, wall_hi, shade, deep = "#A88552", "#C8A36A", "#6F5636", "#191510"
+        mound, mound_hi, mound_lo = "#2B261F", "#3A3329", "#211D18"
+        win, lit, stone = "#3B2E1F", "#FFD98A", "#D9C6A2"
+    else:
+        wall, wall_hi, shade, deep = "#D9C29B", "#EADBBF", "#BFA47A", "#5E4A33"
+        mound, mound_hi, mound_lo = "#CFB78F", "#DCC8A5", "#BCA27A"
+        win, lit, stone = "#8F7655", "#8F7655", "#F3ECDF"
     out = []
-    # a faint wash of the season's colour behind the skyline
+    # a faint wash of the season's colour, and one far, soft ridge
     g = c.uid("sk")
     c.defs.append(f'<linearGradient id="{g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{tint}" stop-opacity="0"/>'
                   f'<stop offset="1" stop-color="{tint}" stop-opacity="{.10 if dark else .14}"/></linearGradient>')
-    out.append(f'<rect x="0" y="{top - 40}" width="{W}" height="{H - top + 40}" fill="url(#{g})"/>')
-    # one soft ridge
+    out.append(f'<rect x="0" y="{top - 30}" width="{W}" height="{H - top + 30}" fill="url(#{g})"/>')
     r = random.Random(7)
-    d = f"M0 {H}L0 {top + 34}"
-    for x in range(0, W + 120, 120):
-        d += f"Q{x + 60} {top + r.uniform(6, 26):.0f} {x + 120} {top + r.uniform(28, 40):.0f}"
-    out.append(f'<path d="{d}L{W} {H}Z" fill="{hill}"/>')
-    # The south face, as seen from the bazaar at its foot: a wide, flat-topped
-    # mound; a continuous wall of house fronts with rounded buttresses; the arched
-    # gate between two round towers; the straight ramp; and the tall flag. One tone, no labels.
-    cx, gy = 300, H - 4
-    mh, wh = 30, 15                          # mound height, wall height
-    half_top, half_base = 176, 222           # half widths of the plateau and the base
-    ty = gy - mh                             # top of the mound
-    wy = ty - wh                             # top of the wall of houses
-    shape = [f"M{cx - half_base} {gy}C{cx - half_base + 34} {gy - 3} {cx - half_top - 12} {ty + 2} {cx - half_top} {ty}"
-             f"H{cx + half_top}C{cx + half_top + 12} {ty + 2} {cx + half_base - 34} {gy - 3} {cx + half_base} {gy}Z"]
-    # wall of house fronts, almost level, stepping a little from house to house
-    x, xs = cx - half_top + 2, []
-    while x < cx + half_top - 2:
-        w_ = rnd.uniform(26, 40)
-        xs.append((x, min(w_, cx + half_top - 2 - x), wy + rnd.choice((0, 0, 1, -1, 2))))
-        x += w_
-    for (x0, w_, top_) in xs:
-        shape.append(f"M{x0:.1f} {ty + .5}V{top_:.1f}h{w_ + .4:.1f}V{ty + .5}z")    # runs behind the gate, so no gaps
-    # the gate: a tall arched block between two round towers
-    gw, tw_ = 28, 12
-    gate_top, tower_top = wy - 15, wy - 6        # the gate stands well above the house fronts
-    shape.append(f"M{cx - gw / 2} {ty + .5}V{gate_top}h{gw}V{ty + .5}z")
-    for side in (-1, 1):
-        tx0 = cx + side * (gw / 2 + tw_ / 2 - 1) - tw_ / 2
-        shape.append(f"M{tx0:.1f} {ty + .5}V{tower_top + tw_ / 2:.1f}a{tw_ / 2} {tw_ / 2} 0 0 1 {tw_} 0V{ty + .5}z")
-    out.append(f'<path d="{"".join(shape)}" fill="{cit}"/>')
-    # the ramp up the south slope to the gate, a shade lighter than the mound
-    out.append(f'<path d="M{cx - 9} {ty + .5}L{cx - 30} {gy}H{cx + 30}L{cx + 9} {ty + .5}z" fill="{mix(cit, "#FFFFFF", .1 if dark else .25)}"/>')
-    # buttresses: three soft ribs on each house front
-    rib = mix(cit, p["card"], .45)
-    ribs = []
-    for (x0, w_, top_) in xs:
-        if abs(x0 + w_ / 2 - cx) < 30:
-            continue
-        for k in (1, 2, 3):
-            bx = x0 + w_ * k / 4
-            ribs.append(f"M{bx:.1f} {ty}V{top_ + 6:.1f}")
-    out.append(f'<path d="{"".join(ribs)}" stroke="{rib}" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>')
-    # gate arch, ramp edge and the small windows high in the house fronts
-    out.append(f'<path d="M{cx - 7} {ty + .5}v-14a7 7 0 0 1 14 0v14z" fill="{p["card"]}" opacity=".75"/>')
-    out.append(f'<path d="M{cx - 9} {ty}L{cx - 30} {gy}M{cx + 9} {ty}L{cx + 30} {gy}" stroke="{rib}" stroke-width="1"/>')
-    wins = []
-    for (x0, w_, top_) in xs:
-        if abs(x0 + w_ / 2 - cx) < 30:
-            continue
-        for k in range(1, 4):
-            if rnd.random() < (.5 if dark else .7):
-                wins.append(f'<rect x="{x0 + w_ * (k - .5) / 3.2 + 2:.1f}" y="{top_ + 3.5:.1f}" width="2.2" height="3.2" rx=".5"/>')
-    out.append(f'<g fill="{"#FFD98A" if dark else rib}" opacity="{.6 if dark else .9}">{"".join(wins)}</g>')
-    # the tall flag beside the gate: red, white and green with a golden sun
-    fx, ftop = cx + 46, wy - 34
-    out.append(f'<path d="M{fx} {ty}V{ftop}" stroke="{cit}" stroke-width="1.6"/>')
-    out.append(f'<g class="flag"><rect x="{fx}" y="{ftop}" width="18" height="4" fill="#ED2024"/>'
-               f'<rect x="{fx}" y="{ftop + 4}" width="18" height="4" fill="#FFFFFF"/>'
-               f'<rect x="{fx}" y="{ftop + 8}" width="18" height="4" fill="#278E43"/>'
-               f'<circle cx="{fx + 9}" cy="{ftop + 6}" r="1.7" fill="#FEBD11"/></g>')
-    c.css.append(".flag{transform-box:fill-box;transform-origin:0 50%;animation:fw 4s ease-in-out infinite alternate}"
-                 "@keyframes fw{from{transform:skewY(-3deg)}to{transform:skewY(3deg)}}")
+    d = f"M0 {H}L0 {top + 70}"
+    for x in range(0, W + 140, 140):
+        d += f"Q{x + 70} {top + r.uniform(40, 58):.0f} {x + 140} {top + r.uniform(62, 74):.0f}"
+    out.append(f'<path d="{d}L{W} {H}Z" fill="{mix(p["card"], "#FFFFFF" if dark else "#9FB3CC", .05 if dark else .16)}"/>')
+
+    # Geometry. The plateau is an oval seen from the south, so the line where the
+    # houses meet the mound sags a little towards both ends.
+    cx, gx, gy = 420, 404, H
+    mh, wh = 60, 38                       # mound height, height of the house fronts
+    half_top, half_base = 290, 392
+    ty0 = gy - mh
+
+    def ty(x):
+        return ty0 + 7 * ((x - cx) / half_top) ** 2
+
+    # the mound: broad, steep shoulders easing out into the plain
+    pts = " ".join(f"L{x:.1f} {ty(x):.1f}" for x in range(cx - half_top, cx + half_top + 1, 8))
+    e = ty(cx - half_top)
+    out.append(f'<path d="M{cx - half_base} {gy}C{cx - half_base + 30} {gy - 3} {cx - half_top - 64} {e + 30:.1f} '
+               f'{cx - half_top - 22} {e + 8:.1f}Q{cx - half_top - 8} {e:.1f} {cx - half_top} {e:.1f}{pts}'
+               f'Q{cx + half_top + 8} {e:.1f} {cx + half_top + 22} {e + 8:.1f}C{cx + half_top + 64} {e + 30:.1f} '
+               f'{cx + half_base - 30} {gy - 3} {cx + half_base} {gy}Z" fill="{mound}"/>')
+    # erosion terraces and gullies on the slope
+    lines = []
+    for k, f in enumerate((.3, .55, .8)):
+        y = ty0 + mh * f
+        span = half_top + (half_base - half_top) * f - 10
+        lines.append(f"M{cx - span:.0f} {y + 3:.0f}Q{cx - span / 2:.0f} {y - 2:.0f} {cx - 120} {y + 1:.0f}"
+                     f"M{cx + 150} {y + 1:.0f}Q{cx + span / 2:.0f} {y - 2:.0f} {cx + span:.0f} {y + 3:.0f}")
+    for _ in range(26):
+        x = rnd.choice((rnd.uniform(cx - half_top - 20, cx - 130), rnd.uniform(cx + 160, cx + half_top + 20)))
+        y = ty(x) + rnd.uniform(6, mh * .6)
+        lines.append(f"M{x:.0f} {y:.0f}l{rnd.uniform(-2, 2):.1f} {rnd.uniform(5, 12):.0f}")
+    out.append(f'<path d="{"".join(lines)}" stroke="{mound_lo}" stroke-width="1.1" stroke-linecap="round" fill="none" opacity=".9"/>')
+    scrub = "".join(f'<circle cx="{x:.0f}" cy="{ty(x) + rnd.uniform(14, mh - 4):.0f}" r="{rnd.uniform(.8, 1.6):.1f}"/>'
+                    for x in (rnd.uniform(cx - half_base + 40, cx + half_base - 40) for _ in range(22)) if abs(x - gx) > 90)
+    out.append(f'<g fill="{"#4A4433" if dark else "#A39D72"}" opacity=".5">{scrub}</g>')
+    # the paved glacis in front of the gate, with the stair climbing it
+    pv = c.uid("pv")
+    c.defs.append(f'<pattern id="{pv}" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="3" fill="{mound_hi}"/>'
+                  f'<circle cx="1" cy="1" r=".55" fill="{mound_lo}"/><circle cx="3" cy="2.5" r=".55" fill="{mound_lo}"/></pattern>')
+    out.append(f'<path d="M{gx - 46} {ty0 + 1}H{gx + 78}L{gx + 112} {gy}H{gx - 80}Z" fill="url(#{pv})" opacity=".55"/>')
+    stairs = [f'<path d="M{gx - 9} {ty0 + 6}L{gx - 24} {gy}H{gx + 24}L{gx + 9} {ty0 + 6}Z" fill="{mound_hi}"/>']
+    st = "".join(f"M{gx - 9 - 15 * t:.1f} {ty0 + 6 + (mh - 6) * t:.1f}H{gx + 9 + 15 * t:.1f}" for t in [i / 11 for i in range(1, 11)])
+    stairs.append(f'<path d="{st}" stroke="{mound_lo}" stroke-width=".8"/>')
+    stairs.append(f'<path d="M{gx - 9} {ty0 + 6}L{gx - 24} {gy}M{gx + 9} {ty0 + 6}L{gx + 24} {gy}" stroke="{shade}" stroke-width="1.4"/>')
+    out += stairs
+    # the terrace the gate stands on
+    out.append(f'<rect x="{gx - 46}" y="{ty0 - 1}" width="{124}" height="7" fill="{shade}"/>'
+               f'<rect x="{gx - 46}" y="{ty0 - 1}" width="{124}" height="1.4" fill="{wall_hi}" opacity=".7"/>')
+
+    # the flag, on a tall pole rising from behind the gate
+    fx, ftop = gx + 4, ty0 - wh - 82
+    out.append(f'<path d="M{fx} {ty0 - wh}V{ftop - 2}" stroke="{"#8C8F9A" if dark else "#7D7466"}" stroke-width="1.6"/>'
+               f'<circle cx="{fx}" cy="{ftop - 3}" r="1.6" fill="{"#C8A36A" if dark else "#B39A6E"}"/>')
+    out.append(flag(c, fx + .8, ftop, 36, 24))
+
+    # the wall of house fronts. Fronts foreshorten towards the ends of the oval.
+    up = c.uid("up")       # floodlight from below at night, sun from the west by day
+    if dark:
+        c.defs.append(f'<linearGradient id="{up}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{wall_hi}"/>'
+                      f'<stop offset=".7" stop-color="{wall}"/><stop offset="1" stop-color="{mix(wall, deep, .25)}"/></linearGradient>')
+    else:
+        c.defs.append(f'<linearGradient id="{up}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{wall_hi}"/>'
+                      f'<stop offset="1" stop-color="{wall}"/></linearGradient>')
+    rd = c.uid("rd")       # the rounded bastions
+    c.defs.append(f'<linearGradient id="{rd}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{shade}"/>'
+                  f'<stop offset=".3" stop-color="{wall_hi}"/><stop offset=".75" stop-color="{wall}"/><stop offset="1" stop-color="{mix(wall, shade, .6)}"/></linearGradient>')
+    gate_l, gate_r = gx - 34, gx + 68
+    blocks, rounds = [], 0
+    for lo, hi, direction in ((cx - half_top + 6, gate_l, -1), (gate_r, cx + half_top - 6, 1)):
+        x = gate_l if direction < 0 else gate_r
+        near = True
+        while (x > lo) if direction < 0 else (x < hi):
+            u = abs(x - cx) / half_top
+            w_ = rnd.uniform(34, 66) * (1 - .55 * u * u)
+            w_ = min(w_, (x - lo) if direction < 0 else (hi - x))
+            x0 = x - w_ if direction < 0 else x
+            far = abs(x0 + w_ / 2 - cx) / half_top
+            style = "slits" if near else rnd.choice(("plain", "plain", "squares", "ribs", "slits", "round" if far > .45 and rounds < 2 else "plain"))
+            rise = rnd.choice((0, 0, 1, 2, 3, -2)) + (9 if style == "round" else 0) - 3 * far
+            if style == "round":
+                rounds += 1
+                w_ = min(w_, 30)
+                x0 = x - w_ if direction < 0 else x
+            blocks.append((x0, w_, style, rise, rnd.random() < .45))
+            near = False
+            x += direction * w_
+    wins, glow, ribs, edges = [], [], [], []
+    for (x0, w_, style, rise, setback) in blocks:
+        b = max(ty(x0), ty(x0 + w_)) + 1
+        t_ = ty(x0 + w_ / 2) - wh - rise
+        fill = f"url(#{rd})" if style == "round" else f"url(#{up})"
+        rx = f' rx="{min(5, w_ / 4):.1f}"' if style == "round" else ""
+        out.append(f'<rect x="{x0:.1f}" y="{t_:.1f}" width="{w_ + .5:.1f}" height="{b - t_:.1f}" fill="{fill}"{rx}/>')
+        edges.append(f"M{x0 + .4:.1f} {t_ + .6:.1f}h{w_ - .4:.1f}")
+        if setback:
+            edges.append(f"M{x0 + .8:.1f} {t_ + 1:.1f}V{b:.1f}")
+        if style == "slits":
+            n = max(2, int(w_ // 9))
+            for k in range(n):
+                sx = x0 + w_ * (k + .5) / n - .9
+                wins.append(f"M{sx:.1f} {t_ + 11:.1f}v-4.2a.9 .9 0 0 1 1.8 0v4.2z")
+        elif style == "squares":
+            for row in (t_ + 9, t_ + 19):
+                n = max(2, int(w_ // 11))
+                for k in range(n):
+                    if rnd.random() < .7:
+                        (glow if dark and rnd.random() < .3 else wins).append(
+                            f"M{x0 + w_ * (k + .5) / n - 1.1:.1f} {row:.1f}h2.2v2.6h-2.2z")
+        elif style == "ribs":
+            for k in range(1, int(w_ // 7)):
+                bx = x0 + k * w_ / int(w_ // 7)
+                ribs.append(f"M{bx:.1f} {t_ + 5:.1f}V{b - 2:.1f}")
+    bk = c.uid("bk")
+    c.defs.append(f'<pattern id="{bk}" width="9" height="3.2" patternUnits="userSpaceOnUse"><path d="M0 3H9M4 0V3" stroke="{shade}" stroke-width=".45"/></pattern>')
+    wall_d = "".join(f"M{x0:.1f} {ty(x0 + w_ / 2) - wh - rise + 2:.1f}h{w_:.1f}V{max(ty(x0), ty(x0 + w_)):.1f}h{-w_:.1f}z"
+                     for (x0, w_, style, rise, _) in blocks if style != "round")
+    out.append(f'<path d="{wall_d}" fill="url(#{bk})" opacity="{.35 if dark else .45}"/>')
+    out.append(f'<path d="{"".join(ribs)}" stroke="{shade}" stroke-width="1.6" opacity=".55"/>')
+    out.append(f'<path d="{"".join(edges)}" stroke="{shade}" stroke-width="1.1" opacity=".8"/>')
+
+    # the gate: square tower with one arched window, a timber balcony over a tall
+    # pointed arch, and the big house of seven arched windows on its right
+    wy = ty0 - wh
+    tower = (gx - 34, wy - 20, 22)
+    bay = (gx - 12, wy - 10, 26)
+    big = (gx + 14, wy - 26, 54)
+    for (x0, t_, w_) in (tower, bay, big):
+        out.append(f'<rect x="{x0}" y="{t_}" width="{w_ + .5}" height="{ty0 + 1 - t_}" fill="url(#{up})"/>')
+        edges.append("")
+        out.append(f'<path d="M{x0 + .4} {t_ + .6}h{w_ - .4}M{x0 + .7} {t_ + 1}V{ty0}" stroke="{shade}" stroke-width="1.1" opacity=".8"/>')
+    bx, bt, bw = bay
+    # balcony: a dark recess under a timber canopy, posts and a railing
+    out.append(f'<rect x="{bx + 3}" y="{bt + 4}" width="{bw - 6}" height="11" fill="{deep}" opacity=".85"/>'
+               f'<rect x="{bx + 1.5}" y="{bt + 2.6}" width="{bw - 3}" height="2" fill="{shade}"/>'
+               f'<path d="M{bx + 9} {bt + 5}v10M{bx + 17} {bt + 5}v10M{bx + 3} {bt + 12}h{bw - 6}" stroke="{wall_hi}" stroke-width=".9" opacity=".8"/>')
+    # the arch, pointed, with its frame
+    ax, aw, ah = bx + bw / 2, 13, 27
+    arch = (f"M{ax - aw / 2} {ty0 + 1}V{ty0 - ah + 9}Q{ax - aw / 2} {ty0 - ah + 2} {ax} {ty0 - ah}"
+            f"Q{ax + aw / 2} {ty0 - ah + 2} {ax + aw / 2} {ty0 - ah + 9}V{ty0 + 1}Z")
+    out.append(f'<path d="{arch}" fill="{wall_hi}" transform="translate({ax} {ty0}) scale(1.22 1.1) translate({-ax} {-ty0})"/>')
+    out.append(f'<path d="{arch}" fill="{deep}"/>')
+    # tower window, and the house of seven arches above rows of small windows
+    tx0, tt, tw_ = tower
+    wins.append(f"M{tx0 + tw_ / 2 - 1.6:.1f} {tt + 13}v-5a1.6 1.6 0 0 1 3.2 0v5z")
+    gx0, gt, gw_ = big
+    for k in range(7):
+        sx = gx0 + gw_ * (k + .5) / 7 - 1.4
+        (glow if dark and k in (1, 4, 5) else wins).append(f"M{sx:.1f} {gt + 12}v-5a1.4 1.4 0 0 1 2.8 0v5z")
+    out.append(f'<path d="M{gx0 + 1} {gt + 16}h{gw_ - 1}" stroke="{shade}" stroke-width="1"/>')
+    for row in (gt + 22, gt + 33, gt + 44):
+        for k in range(6):
+            (glow if dark and (row + k) % 5 == 0 else wins).append(f"M{gx0 + gw_ * (k + .5) / 6 - 1.2:.1f} {row}h2.4v3h-2.4z")
+    out.append(f'<path d="{"".join(wins)}" fill="{win}" opacity=".9"/>')
+    if glow:
+        out.append(f'<path d="{"".join(glow)}" fill="{lit}" opacity=".85"/>')
+    # the statue at the head of the stair: a seated scholar on a plinth
+    sx, sy = gx, ty0 + 17
+    out.append(f'<g fill="{stone}" transform="translate({sx} {sy}) scale(1.35) translate({-sx} {-sy})">'
+               f'<rect x="{sx - 5}" y="{sy - 1}" width="10" height="5" rx=".6"/>'
+               f'<path d="M{sx - 3.4} {sy - 1}v-3.2q0-1.8 1.8-1.8h1.4v-2.6a2 2 0 1 1 1.6 0v4.4q1.6 .3 1.6 1.8v1.4z"/></g>'
+               f'<rect x="{sx - 7.5}" y="{sy + 6.5}" width="15" height="1" fill="{shade}"/>')
     c.add(f'<g clip-path="url(#{c.clip_id})">{"".join(out)}</g>')
 
 
+def flag(c, x, y, w, h):
+    """The flag of Kurdistan, red, white and green with the golden sun of 21 rays,
+    cut into thin vertical slices that ride a travelling wave out from the pole.
+    Each slice is shaded with the slope of the cloth, so the folds catch the light."""
+    fid = c.uid("fl")
+    sun_x, sun_y, R, r_ = x + w / 2, y + h / 2, h * .27, h * .15
+    rays = []
+    for k in range(21):
+        a = -math.pi / 2 + 2 * math.pi * k / 21
+        da = math.pi / 21 * .55
+        rays.append(f"M{sun_x + r_ * .9 * math.cos(a - da):.2f} {sun_y + r_ * .9 * math.sin(a - da):.2f}"
+                    f"L{sun_x + R * math.cos(a):.2f} {sun_y + R * math.sin(a):.2f}"
+                    f"L{sun_x + r_ * .9 * math.cos(a + da):.2f} {sun_y + r_ * .9 * math.sin(a + da):.2f}Z")
+    c.defs.append(f'<g id="{fid}"><rect x="{x}" y="{y}" width="{w}" height="{h / 3 + .2:.2f}" fill="#ED2024"/>'
+                  f'<rect x="{x}" y="{y + h / 3:.2f}" width="{w}" height="{h / 3 + .2:.2f}" fill="#FFFFFF"/>'
+                  f'<rect x="{x}" y="{y + 2 * h / 3:.2f}" width="{w}" height="{h / 3:.2f}" fill="#278E43"/>'
+                  f'<path d="{"".join(rays)}" fill="#FEBD11"/><circle cx="{sun_x}" cy="{sun_y}" r="{r_:.2f}" fill="#FEBD11"/></g>')
+    n, period, lag = 24, 2.6, .08
+    sw = w / n
+    out, css = [], []
+    for i in range(n):
+        cid = c.uid("fs")
+        c.defs.append(f'<clipPath id="{cid}"><rect x="{x + i * sw - .3:.2f}" y="{y - 1}" width="{sw + .6:.2f}" height="{h + 2}"/></clipPath>')
+        a = .25 + 2.2 * ((i + .5) / n) ** 1.15
+        cls, sh = f"fs{fid[-3:]}{i}", f"fh{fid[-3:]}{i}"
+        delay = -(20 - i * lag)
+        css.append(f".{cls}{{animation:{cls} {period / 2}s cubic-bezier(.45,0,.55,1) {delay:.2f}s infinite alternate}}"
+                   f"@keyframes {cls}{{from{{transform:translateY({-a:.2f}px)}}to{{transform:translateY({a:.2f}px)}}}}"
+                   f".{sh}{{animation:{sh} {period / 2}s cubic-bezier(.45,0,.55,1) {delay + period / 4:.2f}s infinite alternate}}"
+                   f"@keyframes {sh}{{from{{opacity:0}}to{{opacity:{.06 + .12 * i / n:.2f}}}}}")
+        out.append(f'<g class="{cls}"><g clip-path="url(#{cid})"><use href="#{fid}"/>'
+                   f'<rect class="{sh}" x="{x + i * sw - .3:.2f}" y="{y}" width="{sw + .6:.2f}" height="{h}" fill="#000" opacity="0"/></g></g>')
+    c.css.append("".join(css))
+    return "".join(out)
 
 
 def hero(theme):
@@ -287,7 +428,7 @@ def hero(theme):
              f"for “I speak Kurdish” from {counts[0]} tokens to {counts[-1]}, above the Erbil Citadel in {SEASON}.")
     p = c.p
     c.frame()
-    scene(c, 404)
+    scene(c, 400)
     c.add(c._particles(18))
     x = 40
     c.add('<g class="rise">')
